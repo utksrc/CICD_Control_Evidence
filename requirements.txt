@@ -1,0 +1,13 @@
+# core (required)
+faiss-cpu>=1.8
+numpy>=1.26
+scikit-learn>=1.4
+streamlit>=1.40
+pandas>=2.0
+pytest>=8.0
+
+# optional: better embeddings (downloads the all-MiniLM-L6-v2 model on first ingest, ~90 MB + PyTorch)
+# sentence-transformers>=3.0
+
+# optional: LLM-written answers (only used if ANTHROPIC_API_KEY is set)
+# anthropic>=0.60
