@@ -1,0 +1,221 @@
+[
+  {
+    "number": 311,
+    "repository": "bank/payments-api",
+    "title": "Release 4.2.0",
+    "author": "alice.chen",
+    "created_at": "2026-07-06T11:32:11Z",
+    "merged_at": "2026-07-06T16:32:11Z",
+    "merged_by": "alice.chen",
+    "merge_commit_sha": "47342c9b197b8470479de44d72f9000ad241bf02",
+    "base": "main",
+    "body": "Release 4.2.0 for payments-api. Change ticket: CHG0010101",
+    "reviews": [
+      {
+        "reviewer": "carol.diaz",
+        "state": "APPROVED",
+        "submitted_at": "2026-07-06T15:52:11Z"
+      }
+    ]
+  },
+  {
+    "number": 521,
+    "repository": "bank/core-ledger",
+    "title": "Release 7.0.0",
+    "author": "frank.li",
+    "created_at": "2026-07-13T11:10:05Z",
+    "merged_at": "2026-07-13T16:10:05Z",
+    "merged_by": "frank.li",
+    "merge_commit_sha": "f06fc2f11e444eee1052c61dbbfbf6998444e1d9",
+    "base": "main",
+    "body": "Release 7.0.0 for core-ledger. Change ticket: CHG0010102",
+    "reviews": [
+      {
+        "reviewer": "grace.park",
+        "state": "APPROVED",
+        "submitted_at": "2026-07-13T15:30:05Z"
+      }
+    ]
+  },
+  {
+    "number": 141,
+    "repository": "bank/mobile-banking",
+    "title": "Release 2.8.0",
+    "author": "ivy.nguyen",
+    "created_at": "2026-07-20T12:42:44Z",
+    "merged_at": "2026-07-20T17:42:44Z",
+    "merged_by": "ivy.nguyen",
+    "merge_commit_sha": "559a9ab58a64ed9a7e8290d6c128c7727959870f",
+    "base": "main",
+    "body": "Release 2.8.0 for mobile-banking. Change ticket: CHG0010103",
+    "reviews": [
+      {
+        "reviewer": "jack.rossi",
+        "state": "APPROVED",
+        "submitted_at": "2026-07-20T17:02:44Z"
+      }
+    ]
+  },
+  {
+    "number": 312,
+    "repository": "bank/payments-api",
+    "title": "Release 4.2.1",
+    "author": "bob.kumar",
+    "created_at": "2026-08-03T11:50:31Z",
+    "merged_at": "2026-08-03T16:50:31Z",
+    "merged_by": "bob.kumar",
+    "merge_commit_sha": "e014fbad20a892100be69ca52d20d46af4a242be",
+    "base": "main",
+    "body": "Release 4.2.1 for payments-api. Change ticket: CHG0010104",
+    "reviews": [
+      {
+        "reviewer": "carol.diaz",
+        "state": "APPROVED",
+        "submitted_at": "2026-08-03T16:10:31Z"
+      }
+    ]
+  },
+  {
+    "number": 313,
+    "repository": "bank/payments-api",
+    "title": "Release 4.3.0",
+    "author": "alice.chen",
+    "created_at": "2026-08-13T13:35:09Z",
+    "merged_at": "2026-08-13T18:35:09Z",
+    "merged_by": "alice.chen",
+    "merge_commit_sha": "7bcbd5094bac5fbce3a819b0c34053358d0882c0",
+    "base": "main",
+    "body": "Release 4.3.0 for payments-api. Change ticket: CHG0010105",
+    "reviews": [
+      {
+        "reviewer": "alice.chen",
+        "state": "APPROVED",
+        "submitted_at": "2026-08-13T18:31:09Z"
+      }
+    ]
+  },
+  {
+    "number": 142,
+    "repository": "bank/mobile-banking",
+    "title": "Release 2.8.1",
+    "author": "omar.haddad",
+    "created_at": "2026-08-18T09:17:52Z",
+    "merged_at": "2026-08-18T14:17:52Z",
+    "merged_by": "omar.haddad",
+    "merge_commit_sha": "cc20b92d59fffbb148c8efde04214974b789298e",
+    "base": "main",
+    "body": "Release 2.8.1 for mobile-banking. Change ticket: none",
+    "reviews": [
+      {
+        "reviewer": "jack.rossi",
+        "state": "APPROVED",
+        "submitted_at": "2026-08-18T13:37:52Z"
+      }
+    ]
+  },
+  {
+    "number": 522,
+    "repository": "bank/core-ledger",
+    "title": "Release 7.1.0",
+    "author": "erin.walsh",
+    "created_at": "2026-08-25T12:01:18Z",
+    "merged_at": "2026-08-25T17:01:18Z",
+    "merged_by": "erin.walsh",
+    "merge_commit_sha": "72c5e81fca6b1c76c76382d50743d17b176b03dd",
+    "base": "main",
+    "body": "Release 7.1.0 for core-ledger. Change ticket: CHG0010107",
+    "reviews": [
+      {
+        "reviewer": "grace.park",
+        "state": "CHANGES_REQUESTED",
+        "submitted_at": "2026-08-25T14:01:18Z"
+      },
+      {
+        "reviewer": "grace.park",
+        "state": "APPROVED",
+        "submitted_at": "2026-08-25T16:21:18Z"
+      }
+    ]
+  },
+  {
+    "number": 314,
+    "repository": "bank/payments-api",
+    "title": "Release 4.3.1",
+    "author": "alice.chen",
+    "created_at": "2026-09-01T19:40:02Z",
+    "merged_at": "2026-09-02T00:40:02Z",
+    "merged_by": "alice.chen",
+    "merge_commit_sha": "e9f194562870b80ca0e5c9ac53f9f8de3e897cd7",
+    "base": "main",
+    "body": "Release 4.3.1 for payments-api. Change ticket: CHG0010109",
+    "reviews": [
+      {
+        "reviewer": "carol.diaz",
+        "state": "APPROVED",
+        "submitted_at": "2026-09-02T00:00:02Z"
+      }
+    ]
+  },
+  {
+    "number": 143,
+    "repository": "bank/mobile-banking",
+    "title": "Release 2.9.0",
+    "author": "omar.haddad",
+    "created_at": "2026-09-08T12:33:26Z",
+    "merged_at": "2026-09-08T17:33:26Z",
+    "merged_by": "omar.haddad",
+    "merge_commit_sha": "8bfe3a94fae977598a0ff1feb8e1d161a4ea88ca",
+    "base": "main",
+    "body": "Release 2.9.0 for mobile-banking. Change ticket: CHG0010110",
+    "reviews": [
+      {
+        "reviewer": "jack.rossi",
+        "state": "APPROVED",
+        "submitted_at": "2026-09-08T16:53:26Z"
+      }
+    ]
+  },
+  {
+    "number": 524,
+    "repository": "bank/core-ledger",
+    "title": "Release 7.2.0",
+    "author": "erin.walsh",
+    "created_at": "2026-09-15T11:25:40Z",
+    "merged_at": "2026-09-15T16:25:40Z",
+    "merged_by": "erin.walsh",
+    "merge_commit_sha": "06afdf3d6fdd4d094b5ecb2ea94142dd29e8714d",
+    "base": "main",
+    "body": "Release 7.2.0 for core-ledger. Change ticket: CHG0010111",
+    "reviews": [
+      {
+        "reviewer": "grace.park",
+        "state": "APPROVED",
+        "submitted_at": "2026-09-15T15:45:40Z"
+      }
+    ]
+  },
+  {
+    "number": 315,
+    "repository": "bank/payments-api",
+    "title": "Release 4.4.0",
+    "author": "bob.kumar",
+    "created_at": "2026-09-22T12:14:13Z",
+    "merged_at": "2026-09-22T17:14:13Z",
+    "merged_by": "bob.kumar",
+    "merge_commit_sha": "f006767bb808e8ffbef2d5329e7612e86794c6d7",
+    "base": "main",
+    "body": "Release 4.4.0 for payments-api. Change ticket: CHG0010112",
+    "reviews": [
+      {
+        "reviewer": "carol.diaz",
+        "state": "CHANGES_REQUESTED",
+        "submitted_at": "2026-09-22T14:14:13Z"
+      },
+      {
+        "reviewer": "carol.diaz",
+        "state": "APPROVED",
+        "submitted_at": "2026-09-22T16:34:13Z"
+      }
+    ]
+  }
+]

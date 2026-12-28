@@ -1,0 +1,95 @@
+{
+  "exported_at": "2026-10-01T00:00:00Z",
+  "current": [
+    {
+      "repository": "bank/payments-api",
+      "branch": "main",
+      "required_approving_reviews": 1,
+      "dismiss_stale_reviews": true,
+      "require_code_owner_review": true,
+      "allow_self_approval": false,
+      "required_status_checks": [
+        "build",
+        "unit_and_integration_tests",
+        "security_scan",
+        "change_ticket_gate"
+      ],
+      "enforce_admins": true,
+      "allow_force_push": false
+    },
+    {
+      "repository": "bank/core-ledger",
+      "branch": "main",
+      "required_approving_reviews": 1,
+      "dismiss_stale_reviews": true,
+      "require_code_owner_review": true,
+      "allow_self_approval": false,
+      "required_status_checks": [
+        "build",
+        "unit_and_integration_tests",
+        "security_scan",
+        "change_ticket_gate"
+      ],
+      "enforce_admins": true,
+      "allow_force_push": false
+    },
+    {
+      "repository": "bank/mobile-banking",
+      "branch": "main",
+      "required_approving_reviews": 1,
+      "dismiss_stale_reviews": true,
+      "require_code_owner_review": true,
+      "allow_self_approval": false,
+      "required_status_checks": [
+        "build",
+        "unit_and_integration_tests",
+        "security_scan",
+        "change_ticket_gate"
+      ],
+      "enforce_admins": true,
+      "allow_force_push": false
+    }
+  ],
+  "history": [
+    {
+      "repository": "bank/payments-api",
+      "branch": "main",
+      "changed_at": "2026-08-14T18:22:00Z",
+      "changed_by": "repo-admin.sam",
+      "setting": "required_approving_reviews",
+      "old": 1,
+      "new": 0,
+      "reason": "unblock release while reviewer on leave"
+    },
+    {
+      "repository": "bank/payments-api",
+      "branch": "main",
+      "changed_at": "2026-08-14T18:23:10Z",
+      "changed_by": "repo-admin.sam",
+      "setting": "allow_self_approval",
+      "old": false,
+      "new": true,
+      "reason": "unblock release while reviewer on leave"
+    },
+    {
+      "repository": "bank/payments-api",
+      "branch": "main",
+      "changed_at": "2026-08-17T09:05:00Z",
+      "changed_by": "repo-admin.sam",
+      "setting": "required_approving_reviews",
+      "old": 0,
+      "new": 1,
+      "reason": "restore standard setting"
+    },
+    {
+      "repository": "bank/payments-api",
+      "branch": "main",
+      "changed_at": "2026-08-17T09:05:40Z",
+      "changed_by": "repo-admin.sam",
+      "setting": "allow_self_approval",
+      "old": true,
+      "new": false,
+      "reason": "restore standard setting"
+    }
+  ]
+}

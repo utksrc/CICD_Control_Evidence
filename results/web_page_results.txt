@@ -1,0 +1,18 @@
+{
+  wrong_password_rejected: true,
+  auditor_login: true,
+  tabs: true,
+  answer_4_3_0: true,
+  matrix_rendered: true,
+  evidence_chain: true,
+  q3_six_exceptions: true,
+  dashboard: true,
+  ingest_report: true,
+  source_files: true,
+  no_script_errors_auditor: true,
+  release_mgr_no_files_tab: true,
+  release_mgr_denied_core: true,
+  release_mgr_dashboard_8: true,
+  no_script_errors_release_mgr: true
+} []
+PAGE CHECK: ALL PASSED

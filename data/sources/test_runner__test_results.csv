@@ -1,0 +1,13 @@
+run_id,app,suite,total,passed,failed,skipped,status,finished_at
+PL-1101,payments-api,unit+integration,1200,1197,0,3,passed,2026-07-08T13:32:11Z
+PL-1102,core-ledger,unit+integration,1237,1234,0,3,passed,2026-07-15T13:10:05Z
+PL-1103,mobile-banking,unit+integration,1274,1271,0,3,passed,2026-07-22T14:42:44Z
+PL-1104,payments-api,unit+integration,1311,1308,0,3,passed,2026-08-05T13:50:31Z
+PL-1105,payments-api,unit+integration,1348,1345,0,3,passed,2026-08-15T15:35:09Z
+PL-1106,mobile-banking,unit+integration,1385,1382,0,3,passed,2026-08-20T11:17:52Z
+PL-1107,core-ledger,unit+integration,1422,1419,0,3,passed,2026-08-27T14:01:18Z
+PL-1108,payments-api,unit+integration,1496,1493,0,3,passed,2026-09-03T21:40:02Z
+PL-1109,mobile-banking,unit+integration,1533,1530,0,3,passed,2026-09-10T14:33:26Z
+PL-1110,core-ledger,unit+integration,1570,1567,0,3,passed,2026-09-17T13:25:40Z
+PL-1111,payments-api,unit+integration,1607,1604,0,3,passed,2026-09-24T14:14:13Z
+PL-1199,payments-api,unit+integration,1650,1641,9,0,failed,2026-09-29T10:25:00Z

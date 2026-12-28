@@ -1,0 +1,101 @@
+[
+  {
+    "artifact": "payments-api",
+    "version": "4.2.0",
+    "digest": "sha256:850824f33361a481a95af763f44b5968d6f322f434c1ba97e3cd51fed6948e95",
+    "repository": "releases",
+    "built_by_run": "PL-1101",
+    "commit_sha": "47342c9b197b8470479de44d72f9000ad241bf02",
+    "published_at": "2026-07-08T13:56:11Z"
+  },
+  {
+    "artifact": "core-ledger",
+    "version": "7.0.0",
+    "digest": "sha256:cef3071fb25191a1d3a0389af57a2e83a72b271be1335eba4280c876fbbee53c",
+    "repository": "releases",
+    "built_by_run": "PL-1102",
+    "commit_sha": "f06fc2f11e444eee1052c61dbbfbf6998444e1d9",
+    "published_at": "2026-07-15T13:34:05Z"
+  },
+  {
+    "artifact": "mobile-banking",
+    "version": "2.8.0",
+    "digest": "sha256:f8fd1644b1d17ccdd841b04f00143dba48b433c2c0b00c91f7fb40a1810af195",
+    "repository": "releases",
+    "built_by_run": "PL-1103",
+    "commit_sha": "559a9ab58a64ed9a7e8290d6c128c7727959870f",
+    "published_at": "2026-07-22T15:06:44Z"
+  },
+  {
+    "artifact": "payments-api",
+    "version": "4.2.1",
+    "digest": "sha256:13ca8e830bee2ec146f01022b0a01adbd0032cd7bdf1af696ff0f7dc44a07524",
+    "repository": "releases",
+    "built_by_run": "PL-1104",
+    "commit_sha": "e014fbad20a892100be69ca52d20d46af4a242be",
+    "published_at": "2026-08-05T14:14:31Z"
+  },
+  {
+    "artifact": "payments-api",
+    "version": "4.3.0",
+    "digest": "sha256:49ab8ebee70ecfa66ef0d84e9a8253728d88ff0b6f6a9aa3ef1c9da8d6b9c1b2",
+    "repository": "releases",
+    "built_by_run": "PL-1105",
+    "commit_sha": "7bcbd5094bac5fbce3a819b0c34053358d0882c0",
+    "published_at": "2026-08-15T15:59:09Z"
+  },
+  {
+    "artifact": "mobile-banking",
+    "version": "2.8.1",
+    "digest": "sha256:8a8b7c28f97694a823370dfb489cad1d9900a8b45f3711c73863d99745f9dba3",
+    "repository": "releases",
+    "built_by_run": "PL-1106",
+    "commit_sha": "cc20b92d59fffbb148c8efde04214974b789298e",
+    "published_at": "2026-08-20T11:41:52Z"
+  },
+  {
+    "artifact": "core-ledger",
+    "version": "7.1.0",
+    "digest": "sha256:d085e05542b5cf65bf76dc111ef29ad530a231a8141ceec18ee4d7cff7535de2",
+    "repository": "releases",
+    "built_by_run": "PL-1107",
+    "commit_sha": "72c5e81fca6b1c76c76382d50743d17b176b03dd",
+    "published_at": "2026-08-27T14:25:18Z"
+  },
+  {
+    "artifact": "payments-api",
+    "version": "4.3.1",
+    "digest": "sha256:5afc580549ecc012e4ab147f7dc250d5d8d216f33ff68554719852e4b0069ac2",
+    "repository": "releases",
+    "built_by_run": "PL-1108",
+    "commit_sha": "e9f194562870b80ca0e5c9ac53f9f8de3e897cd7",
+    "published_at": "2026-09-03T22:04:02Z"
+  },
+  {
+    "artifact": "mobile-banking",
+    "version": "2.9.0",
+    "digest": "sha256:02bb09317f946797d946033daf527553d5a9caf60877244f676698cc675d74f4",
+    "repository": "releases",
+    "built_by_run": "PL-1109",
+    "commit_sha": "8bfe3a94fae977598a0ff1feb8e1d161a4ea88ca",
+    "published_at": "2026-09-10T14:57:26Z"
+  },
+  {
+    "artifact": "core-ledger",
+    "version": "7.2.0",
+    "digest": "sha256:983640d3c1f9d23d903de26efc58ca205151d2adcb129f25497e86ce227f98ec",
+    "repository": "releases",
+    "built_by_run": "PL-1110",
+    "commit_sha": "06afdf3d6fdd4d094b5ecb2ea94142dd29e8714d",
+    "published_at": "2026-09-17T13:49:40Z"
+  },
+  {
+    "artifact": "payments-api",
+    "version": "4.4.0",
+    "digest": "sha256:7e27c996c23b9853c9dfe33ff823462df5129718d65f8baa7640985561d8d726",
+    "repository": "releases",
+    "built_by_run": "PL-1111",
+    "commit_sha": "f006767bb808e8ffbef2d5329e7612e86794c6d7",
+    "published_at": "2026-09-24T14:38:13Z"
+  }
+]

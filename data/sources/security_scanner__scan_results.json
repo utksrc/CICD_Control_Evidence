@@ -1,0 +1,381 @@
+[
+  {
+    "scan_id": "SC-1101-sast",
+    "run_id": "PL-1101",
+    "app": "payments-api",
+    "tool": "sast",
+    "finished_at": "2026-07-08T13:34:11Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1101-dependency",
+    "run_id": "PL-1101",
+    "app": "payments-api",
+    "tool": "dependency",
+    "finished_at": "2026-07-08T13:34:11Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1102-sast",
+    "run_id": "PL-1102",
+    "app": "core-ledger",
+    "tool": "sast",
+    "finished_at": "2026-07-15T13:12:05Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1102-dependency",
+    "run_id": "PL-1102",
+    "app": "core-ledger",
+    "tool": "dependency",
+    "finished_at": "2026-07-15T13:12:05Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1103-sast",
+    "run_id": "PL-1103",
+    "app": "mobile-banking",
+    "tool": "sast",
+    "finished_at": "2026-07-22T14:44:44Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1103-dependency",
+    "run_id": "PL-1103",
+    "app": "mobile-banking",
+    "tool": "dependency",
+    "finished_at": "2026-07-22T14:44:44Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1104-sast",
+    "run_id": "PL-1104",
+    "app": "payments-api",
+    "tool": "sast",
+    "finished_at": "2026-08-05T13:52:31Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1104-dependency",
+    "run_id": "PL-1104",
+    "app": "payments-api",
+    "tool": "dependency",
+    "finished_at": "2026-08-05T13:52:31Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1105-sast",
+    "run_id": "PL-1105",
+    "app": "payments-api",
+    "tool": "sast",
+    "finished_at": "2026-08-15T15:37:09Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1105-dependency",
+    "run_id": "PL-1105",
+    "app": "payments-api",
+    "tool": "dependency",
+    "finished_at": "2026-08-15T15:37:09Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1106-sast",
+    "run_id": "PL-1106",
+    "app": "mobile-banking",
+    "tool": "sast",
+    "finished_at": "2026-08-20T11:19:52Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1106-dependency",
+    "run_id": "PL-1106",
+    "app": "mobile-banking",
+    "tool": "dependency",
+    "finished_at": "2026-08-20T11:19:52Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1107-sast",
+    "run_id": "PL-1107",
+    "app": "core-ledger",
+    "tool": "sast",
+    "finished_at": "2026-08-27T14:03:18Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1107-dependency",
+    "run_id": "PL-1107",
+    "app": "core-ledger",
+    "tool": "dependency",
+    "finished_at": "2026-08-27T14:03:18Z",
+    "findings": {
+      "critical": 1,
+      "high": 2,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "failed",
+    "detail": "CVE-2026-31337 in json-parser 2.4.1 (critical)",
+    "override": {
+      "gate": "security_scan",
+      "by": "erin.walsh",
+      "at": "2026-08-27T14:04:18Z",
+      "reason": "false positive, will fix in next sprint"
+    }
+  },
+  {
+    "scan_id": "SC-1108-sast",
+    "run_id": "PL-1108",
+    "app": "payments-api",
+    "tool": "sast",
+    "finished_at": "2026-09-03T21:42:02Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1108-dependency",
+    "run_id": "PL-1108",
+    "app": "payments-api",
+    "tool": "dependency",
+    "finished_at": "2026-09-03T21:42:02Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1109-sast",
+    "run_id": "PL-1109",
+    "app": "mobile-banking",
+    "tool": "sast",
+    "finished_at": "2026-09-10T14:35:26Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1109-dependency",
+    "run_id": "PL-1109",
+    "app": "mobile-banking",
+    "tool": "dependency",
+    "finished_at": "2026-09-10T14:35:26Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1110-sast",
+    "run_id": "PL-1110",
+    "app": "core-ledger",
+    "tool": "sast",
+    "finished_at": "2026-09-17T13:27:40Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1110-dependency",
+    "run_id": "PL-1110",
+    "app": "core-ledger",
+    "tool": "dependency",
+    "finished_at": "2026-09-17T13:27:40Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1111-sast",
+    "run_id": "PL-1111",
+    "app": "payments-api",
+    "tool": "sast",
+    "finished_at": "2026-09-24T14:16:13Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  },
+  {
+    "scan_id": "SC-1111-dependency",
+    "run_id": "PL-1111",
+    "app": "payments-api",
+    "tool": "dependency",
+    "finished_at": "2026-09-24T14:16:13Z",
+    "findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "low": 7
+    },
+    "policy": "block on any critical or high",
+    "status": "passed",
+    "detail": "",
+    "override": null
+  }
+]

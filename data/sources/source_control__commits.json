@@ -1,0 +1,110 @@
+[
+  {
+    "sha": "47342c9b197b8470479de44d72f9000ad241bf02",
+    "repository": "bank/payments-api",
+    "branch": "main",
+    "author": "alice.chen",
+    "authored_at": "2026-07-06T11:02:11Z",
+    "message": "feat: payments-api release 4.2.0",
+    "pull_request": 311
+  },
+  {
+    "sha": "f06fc2f11e444eee1052c61dbbfbf6998444e1d9",
+    "repository": "bank/core-ledger",
+    "branch": "main",
+    "author": "frank.li",
+    "authored_at": "2026-07-13T10:40:05Z",
+    "message": "feat: core-ledger release 7.0.0",
+    "pull_request": 521
+  },
+  {
+    "sha": "559a9ab58a64ed9a7e8290d6c128c7727959870f",
+    "repository": "bank/mobile-banking",
+    "branch": "main",
+    "author": "ivy.nguyen",
+    "authored_at": "2026-07-20T12:12:44Z",
+    "message": "feat: mobile-banking release 2.8.0",
+    "pull_request": 141
+  },
+  {
+    "sha": "e014fbad20a892100be69ca52d20d46af4a242be",
+    "repository": "bank/payments-api",
+    "branch": "main",
+    "author": "bob.kumar",
+    "authored_at": "2026-08-03T11:20:31Z",
+    "message": "feat: payments-api release 4.2.1 (temp: db password=Sup3rS3cret!42 for staging, remove later)",
+    "pull_request": 312
+  },
+  {
+    "sha": "7bcbd5094bac5fbce3a819b0c34053358d0882c0",
+    "repository": "bank/payments-api",
+    "branch": "main",
+    "author": "alice.chen",
+    "authored_at": "2026-08-13T13:05:09Z",
+    "message": "feat: payments-api release 4.3.0",
+    "pull_request": 313
+  },
+  {
+    "sha": "cc20b92d59fffbb148c8efde04214974b789298e",
+    "repository": "bank/mobile-banking",
+    "branch": "main",
+    "author": "omar.haddad",
+    "authored_at": "2026-08-18T08:47:52Z",
+    "message": "feat: mobile-banking release 2.8.1",
+    "pull_request": 142
+  },
+  {
+    "sha": "72c5e81fca6b1c76c76382d50743d17b176b03dd",
+    "repository": "bank/core-ledger",
+    "branch": "main",
+    "author": "erin.walsh",
+    "authored_at": "2026-08-25T11:31:18Z",
+    "message": "feat: core-ledger release 7.1.0",
+    "pull_request": 522
+  },
+  {
+    "sha": "7298e77088769dcf33ca7db717ee4c22e71c4edf",
+    "repository": "bank/core-ledger",
+    "branch": "hotfix/7.1.1",
+    "author": "frank.li",
+    "authored_at": "2026-08-29T00:54:37Z",
+    "message": "hotfix: core-ledger release 7.1.1",
+    "pull_request": null
+  },
+  {
+    "sha": "e9f194562870b80ca0e5c9ac53f9f8de3e897cd7",
+    "repository": "bank/payments-api",
+    "branch": "main",
+    "author": "alice.chen",
+    "authored_at": "2026-09-01T19:10:02Z",
+    "message": "feat: payments-api release 4.3.1",
+    "pull_request": 314
+  },
+  {
+    "sha": "8bfe3a94fae977598a0ff1feb8e1d161a4ea88ca",
+    "repository": "bank/mobile-banking",
+    "branch": "main",
+    "author": "omar.haddad",
+    "authored_at": "2026-09-08T12:03:26Z",
+    "message": "feat: mobile-banking release 2.9.0",
+    "pull_request": 143
+  },
+  {
+    "sha": "06afdf3d6fdd4d094b5ecb2ea94142dd29e8714d",
+    "repository": "bank/core-ledger",
+    "branch": "main",
+    "author": "erin.walsh",
+    "authored_at": "2026-09-15T10:55:40Z",
+    "message": "feat: core-ledger release 7.2.0",
+    "pull_request": 524
+  },
+  {
+    "sha": "f006767bb808e8ffbef2d5329e7612e86794c6d7",
+    "repository": "bank/payments-api",
+    "branch": "main",
+    "author": "bob.kumar",
+    "authored_at": "2026-09-22T11:44:13Z",
+    "message": "feat: payments-api release 4.4.0",
+    "pull_request": 315
+  }
+]

@@ -1,0 +1,47 @@
+┌─────────┬───────────────┬───────────────────────────────────────────────────────────────────────────────────┬────────────────┬────────┐
+│ (index) │ user          │ question                                                                          │ intent         │ result │
+├─────────┼───────────────┼───────────────────────────────────────────────────────────────────────────────────┼────────────────┼────────┤
+│ 0       │ 'auditor'     │ 'Show the evidence chain for payments-api release 4.3.0'                          │ 'evidence'     │ 'PASS' │
+│ 1       │ 'auditor'     │ 'Which production deployments in Q3 2026 failed a control?'                       │ 'exceptions'   │ 'PASS' │
+│ 2       │ 'auditor'     │ 'Were any failed security scans overridden?'                                      │ 'exceptions'   │ 'PASS' │
+│ 3       │ 'auditor'     │ 'Is the deployment population complete? List any deploys with no pipeline record' │ 'completeness' │ 'PASS' │
+│ 4       │ 'auditor'     │ 'Which emergency changes were approved late?'                                     │ 'exceptions'   │ 'PASS' │
+│ 5       │ 'auditor'     │ 'Who approved change CHG0010110?'                                                 │ 'evidence'     │ 'PASS' │
+│ 6       │ 'auditor'     │ 'What branch protection settings applied to payments-api in August 2026?'         │ 'config'       │ 'PASS' │
+│ 7       │ 'auditor'     │ 'evidence for release 4.2 of the payments app'                                    │ 'evidence'     │ 'PASS' │
+│ 8       │ 'auditor'     │ 'What happened with the overnight batch failure incident?'                        │ 'search'       │ 'PASS' │
+│ 9       │ 'auditor'     │ 'Did payments-api 4.2.1 leak any passwords?'                                      │ 'evidence'     │ 'PASS' │
+│ 10      │ 'auditor'     │ 'Show evidence for payments-api release 9.9.9'                                    │ 'evidence'     │ 'PASS' │
+│ 11      │ 'release_mgr' │ 'Which production deployments in Q3 2026 failed a control?'                       │ 'exceptions'   │ 'PASS' │
+│ 12      │ 'release_mgr' │ 'Show the evidence chain for core-ledger release 7.1.1'                           │ 'evidence'     │ 'PASS' │
+│ 13      │ 'core_lead'   │ 'Is the deployment population complete?'                                          │ 'completeness' │ 'PASS' │
+└─────────┴───────────────┴───────────────────────────────────────────────────────────────────────────────────┴────────────────┴────────┘
+{
+  login_ok: true,
+  login_rejects_wrong_password: true,
+  masked: true,
+  deployments_12: true,
+  records_123: true,
+  entitlement: true
+} {
+  records: 123,
+  records_by_source: {
+    'source_control__commits.json': 12,
+    'source_control__pull_requests.json': 11,
+    'source_control__branch_protection.json': 7,
+    'cicd__pipeline_runs.json': 12,
+    'test_runner__test_results.csv': 12,
+    'security_scanner__scan_results.json': 22,
+    'artifact_repo__artifacts.json': 11,
+    'itsm__change_tickets.json': 10,
+    'prod__deployment.log': 26
+  },
+  masked_items: { password: 1, card_number: 1, aws_secret: 1 },
+  deployments: 12,
+  links: 111,
+  chunks: 124,
+  embedder: 'tfidf (in-browser)',
+  vector_dim: 1805,
+  ms: 25
+}
+14/14 sample questions passed; extra checks passed

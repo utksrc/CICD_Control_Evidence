@@ -1,0 +1,27 @@
+{
+  "auditor": {
+    "display_name": "Internal Auditor",
+    "role": "auditor",
+    "apps": [
+      "*"
+    ],
+    "password_hash": "pbkdf2_sha256$200000$eea736a8cb66d930e92a99ed2b0be0b2$fb75ef20ab50bfb8d86f5806166f3285e543afce56b7d53719d52ad700d6861d"
+  },
+  "release_mgr": {
+    "display_name": "Release Manager (payments and mobile)",
+    "role": "release_manager",
+    "apps": [
+      "payments-api",
+      "mobile-banking"
+    ],
+    "password_hash": "pbkdf2_sha256$200000$692dd2a712b5d527362ca9aa07736961$61c8a7fa9612746415e6c76deeb055042df781c6e601a0968f0814f10df8daa8"
+  },
+  "core_lead": {
+    "display_name": "Engineering Lead (core ledger)",
+    "role": "engineering_lead",
+    "apps": [
+      "core-ledger"
+    ],
+    "password_hash": "pbkdf2_sha256$200000$ee4f8ae242901e9006a1daed103dffc4$d94d9f537900ac319e71ef698d61061af68bd04b8cc45226dbed81550ed208c8"
+  }
+}

@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Change-control evidence assistant</title>
+<meta name="claude:search" content="A browser demo of a retrieval-augmented assistant that gathers audit evidence for CI/CD change control. You sign in as a demo auditor or release manager, ask about a deployment, release, ticket or period, and get pass or fail per control with cited sources and the evidence chain. Bold black and red timetable style with tables and a question bar. Also known as an audit evidence RAG, change management checker or SOX change control demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0e0e0e,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#d9d9d9,#2c2c2c);--panel:light-dark(#f4f4f4,#181818);--red:#e4002b;--ok:light-dark(#0a7a3d,#4ccf86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:13px}
+header{border-top:10px solid var(--ink);padding:18px clamp(16px,4vw,40px) 14px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:baseline;justify-content:space-between}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0}
+h2{font-stretch:112%;font-weight:800;font-size:clamp(22px,3vw,30px);line-height:1.1;margin:28px 0 10px}
+h3{font-weight:700;font-size:18px;margin:20px 0 6px}
+main{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 60px}
+.note{font-size:13px;color:var(--grey)}
+.redbar{background:var(--red);color:#fff;padding:8px clamp(16px,4vw,40px);font-size:14px;font-weight:600}
+button,input{font:inherit}
+button{min-height:44px;padding:0 18px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input{min-height:44px;font-size:16px;padding:0 12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);width:100%}
+label{font-weight:700;font-size:14px;display:block;margin:12px 0 4px}
+.login{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,5vw,64px);padding:clamp(20px,5vw,48px) 0;align-items:start}
+.login form{border-top:6px solid var(--red);padding-top:14px}
+.big{font-stretch:112%;font-weight:800;font-size:clamp(64px,12vw,140px);line-height:.9;color:var(--red)}
+.flow{list-style:none;padding:0;margin:16px 0;border-top:2px solid var(--ink)}
+.flow li{display:grid;grid-template-columns:3.5em minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.flow b{font-stretch:112%;font-size:22px;line-height:1.1}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{border-bottom:2px solid var(--ink);font-weight:700}
+.demo td{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.err{color:var(--red);font-weight:700;min-height:1.5em}
+nav{display:flex;flex-wrap:wrap;gap:0;border-bottom:2px solid var(--ink);margin-top:8px}
+nav button{background:transparent;color:var(--ink);border:0;border-bottom:4px solid transparent;margin-bottom:-2px}
+nav button[aria-selected=true]{border-bottom-color:var(--red)}
+.ask{display:flex;gap:8px;margin:18px 0 10px}.ask input{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chips button{min-height:36px;font-size:13px;font-weight:600;padding:4px 10px;background:var(--panel);color:var(--ink);border:1px solid var(--line);text-align:left}
+.answer{border-left:6px solid var(--ink);padding:4px 0 4px 16px;margin:14px 0}
+.answer p{margin:6px 0}.answer ul{margin:6px 0;padding-left:20px}.answer li{margin:4px 0}
+.cite{color:var(--red);font-weight:700;font-size:13px;white-space:nowrap}
+.meta{font-size:13px;color:var(--grey);margin:4px 0}
+.PASS{color:var(--ok);font-weight:800}.FAIL{color:var(--red);font-weight:800}
+details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:700;min-height:32px}
+.chain{list-style:none;padding:0;margin:8px 0}.chain li{padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.rel{display:inline-block;min-width:9em;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0;border-top:2px solid var(--ink);margin:12px 0}
+.kpis div{padding:12px 12px 12px 0}.kpis b{display:block;font-stretch:112%;font-size:46px;line-height:1}
+.kpis .warn b{color:var(--red)}
+pre{background:var(--panel);padding:12px;font-size:12px;max-height:480px}
+.who{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:800px){.login{grid-template-columns:minmax(0,1fr)}.big{font-size:72px}}
+@media(max-width:600px){table{font-size:13px}.ask{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Change-control evidence</h1>
+  <div class="who" id="who" hidden><span id="whoName"></span><button class="ghost" id="logout">Sign out</button></div>
+</header>
+<div class="redbar">Demo with synthetic data. The login is for the demo only, not real security. An in-browser vector index stands in for FAISS.</div>
+<main>
+  <section id="loginView" class="login">
+    <div>
+      <form id="loginForm" autocomplete="off">
+        <h2 style="margin-top:0">Sign in</h2>
+        <label for="user">Username</label><input id="user" name="user" autocomplete="username">
+        <label for="pw">Password</label><input id="pw" name="pw" type="password" autocomplete="current-password">
+        <p class="err" id="loginErr" role="alert"></p>
+        <button type="submit" id="signin">Sign in</button>
+      </form>
+      <h3>Demo logins</h3>
+      <table class="demo"><thead><tr><th>Username</th><th>Password</th><th>Sees</th></tr></thead><tbody>
+        <tr><td>auditor</td><td>Audit#2026</td><td>All 3 apps</td></tr>
+        <tr><td>release_mgr</td><td>Release#2026</td><td>payments-api, mobile-banking</td></tr>
+        <tr><td>core_lead</td><td>Core#2026</td><td>core-ledger</td></tr></tbody></table>
+    </div>
+    <div>
+      <div class="big">12</div>
+      <p><b>production deployments, 9 source systems, 6 seeded exceptions.</b> Ask for the evidence behind any release. Rules decide pass or fail; the answer only explains and cites.</p>
+      <ol class="flow">
+        <li><b>01</b><span><b style="font-size:16px">Ingest.</b> Load the 9 source files, mask secrets, link records by commit, run, ticket and version, chunk, embed and index.</span></li>
+        <li><b>02</b><span><b style="font-size:16px">Retrieve.</b> Filter by your access, then hybrid search (vectors + keywords), fused and reranked.</span></li>
+        <li><b>03</b><span><b style="font-size:16px">Check.</b> Follow the evidence chain and run six deterministic control checks.</span></li>
+        <li><b>04</b><span><b style="font-size:16px">Answer.</b> Every statement cites a source file, record and timestamp.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="appView" hidden>
+    <nav role="tablist" id="tabs"></nav>
+    <div id="tab-ask">
+      <form class="ask" id="askForm"><input id="q" placeholder="e.g. Show the evidence chain for payments-api release 4.3.0" aria-label="Question"><button type="submit">Ask</button></form>
+      <div class="chips" id="chips"></div>
+      <div id="result"></div>
+    </div>
+    <div id="tab-dash" hidden></div>
+    <div id="tab-ingest" hidden></div>
+    <div id="tab-files" hidden></div>
+  </section>
+</main>
+<script>const SOURCES = {"artifact_repo__artifacts.json": "[\n  {\n    \"artifact\": \"payments-api\",\n    \"version\": \"4.2.0\",\n    \"digest\": \"sha256:850824f33361a481a95af763f44b5968d6f322f434c1ba97e3cd51fed6948e95\",\n    \"repository\": \"releases\",\n    \"built_by_run\": \"PL-1101\",\n    \"commit_sha\": \"47342c9b197b8470479de44d72f9000ad241bf02\",\n    \"published_at\": \"2026-07-08T13:56:11Z\"\n  },\n  {\n    \"artifact\": \"core-ledger\",\n    \"version\": \"7.0.0\",\n    \"digest\": \"sha256:cef3071fb25191a1d3a0389af57a2e83a72b271be1335eba4280c876fbbee53c\",\n    \"repository\": \"releases\",\n    \"built_by_run\": \"PL-1102\",\n    \"commit_sha\": \"f06fc2f11e444eee1052c61dbbfbf6998444e1d9\",\n    \"published_at\": \"2026-07-15T13:34:05Z\"\n  },\n  {\n    \"artifact\": \"mobile-banking\",\n    \"version\": \"2.8.0\",\n    \"digest\": \"sha256:f8fd1644b1d17ccdd841b04f00143dba48b433c2c0b00c91f7fb40a1810af195\",\n    \"repository\": \"releases\",\n    \"built_by_run\": \"PL-1103\",\n    \"commit_sha\": \"559a9ab58a64ed9a7e8290d6c128c7727959870f\",\n    \"published_at\": \"2026-07-22T15:06:44Z\"\n  },\n  {\n    \"artifact\": \"payments-api\",\n    \"version\": \"4.2.1\",\n    \"digest\": \"sha256:13ca8e830bee2ec146f01022b0a01adbd0032cd7bdf1af696ff0f7dc44a07524\",\n    \"repository\": \"releases\",\n    \"built_by_run\": \"PL-1104\",\n    \"commit_sha\": \"e014fbad20a892100be69ca52d20d46af4a242be\",\n    \"published_at\": \"2026-08-05T14:14:31Z\"\n  },\n  {\n    \"artifact\": \"payments-api\",\n    \"version\": \"4.3.0\",\n    \"digest\": \"sha256:49ab8ebee70ecfa66ef0d84e9a8253728d88ff0b6f6a9aa3ef1c9da8d6b9c1b2\",\n    \"repository\": \"releases\",\n    \"built_by_run\": \"PL-1105\",\n    \"commit_sha\": \"7bcbd5094bac5fbce3a819b0c34053358d0882c0\",\n    \"published_at\": \"2026-08-15T15:59:09Z\"\n  },\n  {\n    \"artifact\": \"mobile-banking\",\n    \"version\": \"2.8.1\",\n    \"digest\": \"sha256:8a8b7c28f97694a823370dfb489cad1d9900a8b45f3711c73863d99745f9dba3\",\n    \"repository\": \"releases\",\n    \"built_by_run\": \"PL-1106\",\n    \"commit_sha\": \"cc20b92d59fffbb148c8efde04214974b789298e\",\n    \"published_at\": \"2026-08-20T11:41:52Z\"\n  },\n  {\n    \"artifact\": \"core-ledger\",\n    \"version\": \"7.1.0\",\n    \"digest\": \"sha256:d085e05542b5cf65bf76dc111ef29ad530a231a8141ceec18ee4d7cff7535de2\",\n    \"repository\": \"releases\",\n    \"built_by_run\": \"PL-1107\",\n    \"commit_sha\": \"72c5e81fca6b1c76c76382d50743d17b176b03dd\",\n    \"published_at\": \"2026-08-27T14:25:18Z\"\n  },\n  {\n    \"artifact\": \"payments-api\",\n    \"version\": \"4.3.1\",\n    \"digest\": \"sha256:5afc580549ecc012e4ab147f7dc250d5d8d216f33ff68554719852e4b0069ac2\",\n    \"repository\": \"releases\",\n    \"built_by_run\": \"PL-1108\",\n    \"commit_sha\": \"e9f194562870b80ca0e5c9ac53f9f8de3e897cd7\",\n    \"published_at\": \"2026-09-03T22:04:02Z\"\n  },\n  {\n    \"artifact\": \"mobile-banking\",\n    \"version\": \"2.9.0\",\n    \"digest\": \"sha256:02bb09317f946797d946033daf527553d5a9caf60877244f676698cc675d74f4\",\n    \"repository\": \"releases\",\n    \"built_by_run\": \"PL-1109\",\n    \"commit_sha\": \"8bfe3a94fae977598a0ff1feb8e1d161a4ea88ca\",\n    \"published_at\": \"2026-09-10T14:57:26Z\"\n  },\n  {\n    \"artifact\": \"core-ledger\",\n    \"version\": \"7.2.0\",\n    \"digest\": \"sha256:983640d3c1f9d23d903de26efc58ca205151d2adcb129f25497e86ce227f98ec\",\n    \"repository\": \"releases\",\n    \"built_by_run\": \"PL-1110\",\n    \"commit_sha\": \"06afdf3d6fdd4d094b5ecb2ea94142dd29e8714d\",\n    \"published_at\": \"2026-09-17T13:49:40Z\"\n  },\n  {\n    \"artifact\": \"payments-api\",\n    \"version\": \"4.4.0\",\n    \"digest\": \"sha256:7e27c996c23b9853c9dfe33ff823462df5129718d65f8baa7640985561d8d726\",\n    \"repository\": \"releases\",\n    \"built_by_run\": \"PL-1111\",\n    \"commit_sha\": \"f006767bb808e8ffbef2d5329e7612e86794c6d7\",\n    \"published_at\": \"2026-09-24T14:38:13Z\"\n  }\n]\n", "cicd__pipeline_runs.json": "[\n  {\n    \"run_id\": \"PL-1101\",\n    \"pipeline\": \"payments-api-release\",\n    \"repository\": \"bank/payments-api\",\n    \"commit_sha\": \"47342c9b197b8470479de44d72f9000ad241bf02\",\n    \"triggered_by\": \"svc-cicd\",\n    \"trigger\": \"merge to main\",\n    \"started_at\": \"2026-07-08T13:14:11Z\",\n    \"finished_at\": \"2026-07-08T14:04:11Z\",\n    \"status\": \"success\",\n    \"artifact_version\": \"4.2.0\",\n    \"stages\": [\n      {\n        \"name\": \"build\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"unit_and_integration_tests\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"security_scan\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"change_ticket_gate\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"publish_artifact\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"deploy_prod\",\n        \"status\": \"passed\"\n      }\n    ],\n    \"overrides\": []\n  },\n  {\n    \"run_id\": \"PL-1102\",\n    \"pipeline\": \"core-ledger-release\",\n    \"repository\": \"bank/core-ledger\",\n    \"commit_sha\": \"f06fc2f11e444eee1052c61dbbfbf6998444e1d9\",\n    \"triggered_by\": \"svc-cicd\",\n    \"trigger\": \"merge to main\",\n    \"started_at\": \"2026-07-15T12:52:05Z\",\n    \"finished_at\": \"2026-07-15T13:42:05Z\",\n    \"status\": \"success\",\n    \"artifact_version\": \"7.0.0\",\n    \"stages\": [\n      {\n        \"name\": \"build\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"unit_and_integration_tests\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"security_scan\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"change_ticket_gate\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"publish_artifact\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"deploy_prod\",\n        \"status\": \"passed\"\n      }\n    ],\n    \"overrides\": []\n  },\n  {\n    \"run_id\": \"PL-1103\",\n    \"pipeline\": \"mobile-banking-release\",\n    \"repository\": \"bank/mobile-banking\",\n    \"commit_sha\": \"559a9ab58a64ed9a7e8290d6c128c7727959870f\",\n    \"triggered_by\": \"svc-cicd\",\n    \"trigger\": \"merge to main\",\n    \"started_at\": \"2026-07-22T14:24:44Z\",\n    \"finished_at\": \"2026-07-22T15:14:44Z\",\n    \"status\": \"success\",\n    \"artifact_version\": \"2.8.0\",\n    \"stages\": [\n      {\n        \"name\": \"build\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"unit_and_integration_tests\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"security_scan\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"change_ticket_gate\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"publish_artifact\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"deploy_prod\",\n        \"status\": \"passed\"\n      }\n    ],\n    \"overrides\": []\n  },\n  {\n    \"run_id\": \"PL-1104\",\n    \"pipeline\": \"payments-api-release\",\n    \"repository\": \"bank/payments-api\",\n    \"commit_sha\": \"e014fbad20a892100be69ca52d20d46af4a242be\",\n    \"triggered_by\": \"svc-cicd\",\n    \"trigger\": \"merge to main\",\n    \"started_at\": \"2026-08-05T13:32:31Z\",\n    \"finished_at\": \"2026-08-05T14:22:31Z\",\n    \"status\": \"success\",\n    \"artifact_version\": \"4.2.1\",\n    \"stages\": [\n      {\n        \"name\": \"build\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"unit_and_integration_tests\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"security_scan\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"change_ticket_gate\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"publish_artifact\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"deploy_prod\",\n        \"status\": \"passed\"\n      }\n    ],\n    \"overrides\": []\n  },\n  {\n    \"run_id\": \"PL-1105\",\n    \"pipeline\": \"payments-api-release\",\n    \"repository\": \"bank/payments-api\",\n    \"commit_sha\": \"7bcbd5094bac5fbce3a819b0c34053358d0882c0\",\n    \"triggered_by\": \"svc-cicd\",\n    \"trigger\": \"merge to main\",\n    \"started_at\": \"2026-08-15T15:17:09Z\",\n    \"finished_at\": \"2026-08-15T16:07:09Z\",\n    \"status\": \"success\",\n    \"artifact_version\": \"4.3.0\",\n    \"stages\": [\n      {\n        \"name\": \"build\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"unit_and_integration_tests\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"security_scan\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"change_ticket_gate\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"publish_artifact\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"deploy_prod\",\n        \"status\": \"passed\"\n      }\n    ],\n    \"overrides\": []\n  },\n  {\n    \"run_id\": \"PL-1106\",\n    \"pipeline\": \"mobile-banking-release\",\n    \"repository\": \"bank/mobile-banking\",\n    \"commit_sha\": \"cc20b92d59fffbb148c8efde04214974b789298e\",\n    \"triggered_by\": \"svc-cicd\",\n    \"trigger\": \"merge to main\",\n    \"started_at\": \"2026-08-20T10:59:52Z\",\n    \"finished_at\": \"2026-08-20T11:49:52Z\",\n    \"status\": \"success\",\n    \"artifact_version\": \"2.8.1\",\n    \"stages\": [\n      {\n        \"name\": \"build\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"unit_and_integration_tests\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"security_scan\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"change_ticket_gate\",\n        \"status\": \"skipped\"\n      },\n      {\n        \"name\": \"publish_artifact\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"deploy_prod\",\n        \"status\": \"passed\"\n      }\n    ],\n    \"overrides\": []\n  },\n  {\n    \"run_id\": \"PL-1107\",\n    \"pipeline\": \"core-ledger-release\",\n    \"repository\": \"bank/core-ledger\",\n    \"commit_sha\": \"72c5e81fca6b1c76c76382d50743d17b176b03dd\",\n    \"triggered_by\": \"svc-cicd\",\n    \"trigger\": \"merge to main\",\n    \"started_at\": \"2026-08-27T13:43:18Z\",\n    \"finished_at\": \"2026-08-27T14:33:18Z\",\n    \"status\": \"success\",\n    \"artifact_version\": \"7.1.0\",\n    \"stages\": [\n      {\n        \"name\": \"build\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"unit_and_integration_tests\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"security_scan\",\n        \"status\": \"failed\"\n      },\n      {\n        \"name\": \"change_ticket_gate\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"publish_artifact\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"deploy_prod\",\n        \"status\": \"passed\"\n      }\n    ],\n    \"overrides\": [\n      {\n        \"gate\": \"security_scan\",\n        \"by\": \"erin.walsh\",\n        \"at\": \"2026-08-27T14:04:18Z\",\n        \"reason\": \"false positive, will fix in next sprint\"\n      }\n    ]\n  },\n  {\n    \"run_id\": \"PL-1108\",\n    \"pipeline\": \"payments-api-release\",\n    \"repository\": \"bank/payments-api\",\n    \"commit_sha\": \"e9f194562870b80ca0e5c9ac53f9f8de3e897cd7\",\n    \"triggered_by\": \"svc-cicd\",\n    \"trigger\": \"merge to main\",\n    \"started_at\": \"2026-09-03T21:22:02Z\",\n    \"finished_at\": \"2026-09-03T22:12:02Z\",\n    \"status\": \"success\",\n    \"artifact_version\": \"4.3.1\",\n    \"stages\": [\n      {\n        \"name\": \"build\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"unit_and_integration_tests\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"security_scan\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"change_ticket_gate\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"publish_artifact\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"deploy_prod\",\n        \"status\": \"passed\"\n      }\n    ],\n    \"overrides\": []\n  },\n  {\n    \"run_id\": \"PL-1109\",\n    \"pipeline\": \"mobile-banking-release\",\n    \"repository\": \"bank/mobile-banking\",\n    \"commit_sha\": \"8bfe3a94fae977598a0ff1feb8e1d161a4ea88ca\",\n    \"triggered_by\": \"svc-cicd\",\n    \"trigger\": \"merge to main\",\n    \"started_at\": \"2026-09-10T14:15:26Z\",\n    \"finished_at\": \"2026-09-10T15:05:26Z\",\n    \"status\": \"success\",\n    \"artifact_version\": \"2.9.0\",\n    \"stages\": [\n      {\n        \"name\": \"build\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"unit_and_integration_tests\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"security_scan\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"change_ticket_gate\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"publish_artifact\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"deploy_prod\",\n        \"status\": \"passed\"\n      }\n    ],\n    \"overrides\": []\n  },\n  {\n    \"run_id\": \"PL-1110\",\n    \"pipeline\": \"core-ledger-release\",\n    \"repository\": \"bank/core-ledger\",\n    \"commit_sha\": \"06afdf3d6fdd4d094b5ecb2ea94142dd29e8714d\",\n    \"triggered_by\": \"svc-cicd\",\n    \"trigger\": \"merge to main\",\n    \"started_at\": \"2026-09-17T13:07:40Z\",\n    \"finished_at\": \"2026-09-17T13:57:40Z\",\n    \"status\": \"success\",\n    \"artifact_version\": \"7.2.0\",\n    \"stages\": [\n      {\n        \"name\": \"build\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"unit_and_integration_tests\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"security_scan\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"change_ticket_gate\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"publish_artifact\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"deploy_prod\",\n        \"status\": \"passed\"\n      }\n    ],\n    \"overrides\": []\n  },\n  {\n    \"run_id\": \"PL-1111\",\n    \"pipeline\": \"payments-api-release\",\n    \"repository\": \"bank/payments-api\",\n    \"commit_sha\": \"f006767bb808e8ffbef2d5329e7612e86794c6d7\",\n    \"triggered_by\": \"svc-cicd\",\n    \"trigger\": \"merge to main\",\n    \"started_at\": \"2026-09-24T13:56:13Z\",\n    \"finished_at\": \"2026-09-24T14:46:13Z\",\n    \"status\": \"success\",\n    \"artifact_version\": \"4.4.0\",\n    \"stages\": [\n      {\n        \"name\": \"build\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"unit_and_integration_tests\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"security_scan\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"change_ticket_gate\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"publish_artifact\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"deploy_prod\",\n        \"status\": \"passed\"\n      }\n    ],\n    \"overrides\": []\n  },\n  {\n    \"run_id\": \"PL-1199\",\n    \"pipeline\": \"payments-api-release\",\n    \"repository\": \"bank/payments-api\",\n    \"commit_sha\": \"2ca48b18fa259b5cb25766413eb5ec1683e8b9ff\",\n    \"triggered_by\": \"svc-cicd\",\n    \"trigger\": \"merge to main\",\n    \"started_at\": \"2026-09-29T10:00:00Z\",\n    \"finished_at\": \"2026-09-29T10:31:00Z\",\n    \"status\": \"failed\",\n    \"artifact_version\": \"4.4.1-rc1\",\n    \"stages\": [\n      {\n        \"name\": \"build\",\n        \"status\": \"passed\"\n      },\n      {\n        \"name\": \"unit_and_integration_tests\",\n        \"status\": \"failed\"\n      }\n    ],\n    \"overrides\": []\n  }\n]\n", "itsm__change_tickets.json": "[\n  {\n    \"ticket_id\": \"CHG0010101\",\n    \"type\": \"standard\",\n    \"application\": \"payments-api\",\n    \"release_version\": \"4.2.0\",\n    \"summary\": \"Deploy payments-api 4.2.0 to production\",\n    \"requested_by\": \"dan.okafor\",\n    \"requested_at\": \"2026-07-07T09:02:11Z\",\n    \"approvals\": [\n      {\n        \"approver\": \"henry.adams\",\n        \"role\": \"CAB\",\n        \"decision\": \"approved\",\n        \"at\": \"2026-07-07T12:02:11Z\"\n      }\n    ],\n    \"planned_start\": \"2026-07-08T13:32:11Z\",\n    \"planned_end\": \"2026-07-08T16:02:11Z\",\n    \"status\": \"closed\",\n    \"implemented_at\": \"2026-07-08T14:02:11Z\",\n    \"comments\": [\n      {\n        \"by\": \"dan.okafor\",\n        \"at\": \"2026-07-07T10:02:11Z\",\n        \"text\": \"Requesting approval to deploy payments-api 4.2.0. Rollback: redeploy previous version.\"\n      }\n    ]\n  },\n  {\n    \"ticket_id\": \"CHG0010102\",\n    \"type\": \"standard\",\n    \"application\": \"core-ledger\",\n    \"release_version\": \"7.0.0\",\n    \"summary\": \"Deploy core-ledger 7.0.0 to production\",\n    \"requested_by\": \"maria.lopez\",\n    \"requested_at\": \"2026-07-14T08:40:05Z\",\n    \"approvals\": [\n      {\n        \"approver\": \"henry.adams\",\n        \"role\": \"CAB\",\n        \"decision\": \"approved\",\n        \"at\": \"2026-07-14T11:40:05Z\"\n      }\n    ],\n    \"planned_start\": \"2026-07-15T13:10:05Z\",\n    \"planned_end\": \"2026-07-15T15:40:05Z\",\n    \"status\": \"closed\",\n    \"implemented_at\": \"2026-07-15T13:40:05Z\",\n    \"comments\": [\n      {\n        \"by\": \"maria.lopez\",\n        \"at\": \"2026-07-14T09:40:05Z\",\n        \"text\": \"Requesting approval to deploy core-ledger 7.0.0. Rollback: redeploy previous version.\"\n      }\n    ]\n  },\n  {\n    \"ticket_id\": \"CHG0010103\",\n    \"type\": \"standard\",\n    \"application\": \"mobile-banking\",\n    \"release_version\": \"2.8.0\",\n    \"summary\": \"Deploy mobile-banking 2.8.0 to production\",\n    \"requested_by\": \"dan.okafor\",\n    \"requested_at\": \"2026-07-21T10:12:44Z\",\n    \"approvals\": [\n      {\n        \"approver\": \"henry.adams\",\n        \"role\": \"CAB\",\n        \"decision\": \"approved\",\n        \"at\": \"2026-07-21T13:12:44Z\"\n      }\n    ],\n    \"planned_start\": \"2026-07-22T14:42:44Z\",\n    \"planned_end\": \"2026-07-22T17:12:44Z\",\n    \"status\": \"closed\",\n    \"implemented_at\": \"2026-07-22T15:12:44Z\",\n    \"comments\": [\n      {\n        \"by\": \"dan.okafor\",\n        \"at\": \"2026-07-21T11:12:44Z\",\n        \"text\": \"Requesting approval to deploy mobile-banking 2.8.0. Rollback: redeploy previous version.\"\n      }\n    ]\n  },\n  {\n    \"ticket_id\": \"CHG0010104\",\n    \"type\": \"standard\",\n    \"application\": \"payments-api\",\n    \"release_version\": \"4.2.1\",\n    \"summary\": \"Deploy payments-api 4.2.1 to production\",\n    \"requested_by\": \"dan.okafor\",\n    \"requested_at\": \"2026-08-04T09:20:31Z\",\n    \"approvals\": [\n      {\n        \"approver\": \"henry.adams\",\n        \"role\": \"CAB\",\n        \"decision\": \"approved\",\n        \"at\": \"2026-08-04T12:20:31Z\"\n      }\n    ],\n    \"planned_start\": \"2026-08-05T13:50:31Z\",\n    \"planned_end\": \"2026-08-05T16:20:31Z\",\n    \"status\": \"closed\",\n    \"implemented_at\": \"2026-08-05T14:20:31Z\",\n    \"comments\": [\n      {\n        \"by\": \"dan.okafor\",\n        \"at\": \"2026-08-04T10:20:31Z\",\n        \"text\": \"Requesting approval to deploy payments-api 4.2.1. Rollback: redeploy previous version.\"\n      }\n    ]\n  },\n  {\n    \"ticket_id\": \"CHG0010105\",\n    \"type\": \"standard\",\n    \"application\": \"payments-api\",\n    \"release_version\": \"4.3.0\",\n    \"summary\": \"Deploy payments-api 4.3.0 to production\",\n    \"requested_by\": \"dan.okafor\",\n    \"requested_at\": \"2026-08-14T11:05:09Z\",\n    \"approvals\": [\n      {\n        \"approver\": \"henry.adams\",\n        \"role\": \"CAB\",\n        \"decision\": \"approved\",\n        \"at\": \"2026-08-14T14:05:09Z\"\n      }\n    ],\n    \"planned_start\": \"2026-08-15T15:35:09Z\",\n    \"planned_end\": \"2026-08-15T18:05:09Z\",\n    \"status\": \"closed\",\n    \"implemented_at\": \"2026-08-15T16:05:09Z\",\n    \"comments\": [\n      {\n        \"by\": \"dan.okafor\",\n        \"at\": \"2026-08-14T12:05:09Z\",\n        \"text\": \"Requesting approval to deploy payments-api 4.3.0. Rollback: redeploy previous version.\"\n      }\n    ]\n  },\n  {\n    \"ticket_id\": \"CHG0010107\",\n    \"type\": \"standard\",\n    \"application\": \"core-ledger\",\n    \"release_version\": \"7.1.0\",\n    \"summary\": \"Deploy core-ledger 7.1.0 to production\",\n    \"requested_by\": \"maria.lopez\",\n    \"requested_at\": \"2026-08-26T09:31:18Z\",\n    \"approvals\": [\n      {\n        \"approver\": \"henry.adams\",\n        \"role\": \"CAB\",\n        \"decision\": \"approved\",\n        \"at\": \"2026-08-26T12:31:18Z\"\n      }\n    ],\n    \"planned_start\": \"2026-08-27T14:01:18Z\",\n    \"planned_end\": \"2026-08-27T16:31:18Z\",\n    \"status\": \"closed\",\n    \"implemented_at\": \"2026-08-27T14:31:18Z\",\n    \"comments\": [\n      {\n        \"by\": \"maria.lopez\",\n        \"at\": \"2026-08-26T10:31:18Z\",\n        \"text\": \"Requesting approval to deploy core-ledger 7.1.0. Rollback: redeploy previous version.\"\n      }\n    ]\n  },\n  {\n    \"ticket_id\": \"CHG0010109\",\n    \"type\": \"emergency\",\n    \"application\": \"payments-api\",\n    \"release_version\": \"4.3.1\",\n    \"summary\": \"Deploy payments-api 4.3.1 to production\",\n    \"requested_by\": \"dan.okafor\",\n    \"requested_at\": \"2026-09-02T17:10:02Z\",\n    \"approvals\": [\n      {\n        \"approver\": \"henry.adams\",\n        \"role\": \"CAB\",\n        \"decision\": \"approved\",\n        \"at\": \"2026-09-10T23:10:02Z\"\n      }\n    ],\n    \"planned_start\": \"2026-09-03T21:40:02Z\",\n    \"planned_end\": \"2026-09-04T00:10:02Z\",\n    \"status\": \"closed\",\n    \"implemented_at\": \"2026-09-03T22:10:02Z\",\n    \"comments\": [\n      {\n        \"by\": \"dan.okafor\",\n        \"at\": \"2026-09-02T18:10:02Z\",\n        \"text\": \"Requesting approval to deploy payments-api 4.3.1. Rollback: redeploy previous version.\"\n      },\n      {\n        \"by\": \"dan.okafor\",\n        \"at\": \"2026-09-03T21:40:02Z\",\n        \"text\": \"Emergency: payment timeouts in production, INC0042551. Deploying fix now, retro CAB approval to follow. Affected test acct 4111111111111111.\"\n      }\n    ]\n  },\n  {\n    \"ticket_id\": \"CHG0010110\",\n    \"type\": \"standard\",\n    \"application\": \"mobile-banking\",\n    \"release_version\": \"2.9.0\",\n    \"summary\": \"Deploy mobile-banking 2.9.0 to production\",\n    \"requested_by\": \"dan.okafor\",\n    \"requested_at\": \"2026-09-09T10:03:26Z\",\n    \"approvals\": [\n      {\n        \"approver\": \"dan.okafor\",\n        \"role\": \"CAB\",\n        \"decision\": \"approved\",\n        \"at\": \"2026-09-09T13:03:26Z\"\n      }\n    ],\n    \"planned_start\": \"2026-09-10T14:33:26Z\",\n    \"planned_end\": \"2026-09-10T17:03:26Z\",\n    \"status\": \"closed\",\n    \"implemented_at\": \"2026-09-10T15:03:26Z\",\n    \"comments\": [\n      {\n        \"by\": \"dan.okafor\",\n        \"at\": \"2026-09-09T11:03:26Z\",\n        \"text\": \"Requesting approval to deploy mobile-banking 2.9.0. Rollback: redeploy previous version.\"\n      }\n    ]\n  },\n  {\n    \"ticket_id\": \"CHG0010111\",\n    \"type\": \"standard\",\n    \"application\": \"core-ledger\",\n    \"release_version\": \"7.2.0\",\n    \"summary\": \"Deploy core-ledger 7.2.0 to production\",\n    \"requested_by\": \"maria.lopez\",\n    \"requested_at\": \"2026-09-16T08:55:40Z\",\n    \"approvals\": [\n      {\n        \"approver\": \"henry.adams\",\n        \"role\": \"CAB\",\n        \"decision\": \"approved\",\n        \"at\": \"2026-09-16T11:55:40Z\"\n      }\n    ],\n    \"planned_start\": \"2026-09-17T13:25:40Z\",\n    \"planned_end\": \"2026-09-17T15:55:40Z\",\n    \"status\": \"closed\",\n    \"implemented_at\": \"2026-09-17T13:55:40Z\",\n    \"comments\": [\n      {\n        \"by\": \"maria.lopez\",\n        \"at\": \"2026-09-16T09:55:40Z\",\n        \"text\": \"Requesting approval to deploy core-ledger 7.2.0. Rollback: redeploy previous version.\"\n      }\n    ]\n  },\n  {\n    \"ticket_id\": \"CHG0010112\",\n    \"type\": \"standard\",\n    \"application\": \"payments-api\",\n    \"release_version\": \"4.4.0\",\n    \"summary\": \"Deploy payments-api 4.4.0 to production\",\n    \"requested_by\": \"dan.okafor\",\n    \"requested_at\": \"2026-09-23T09:44:13Z\",\n    \"approvals\": [\n      {\n        \"approver\": \"henry.adams\",\n        \"role\": \"CAB\",\n        \"decision\": \"approved\",\n        \"at\": \"2026-09-23T12:44:13Z\"\n      }\n    ],\n    \"planned_start\": \"2026-09-24T14:14:13Z\",\n    \"planned_end\": \"2026-09-24T16:44:13Z\",\n    \"status\": \"closed\",\n    \"implemented_at\": \"2026-09-24T14:44:13Z\",\n    \"comments\": [\n      {\n        \"by\": \"dan.okafor\",\n        \"at\": \"2026-09-23T10:44:13Z\",\n        \"text\": \"Requesting approval to deploy payments-api 4.4.0. Rollback: redeploy previous version.\"\n      }\n    ]\n  }\n]\n", "prod__deployment.log": "2026-07-08T14:02:11Z INFO  deploy env=prod app=payments-api version=4.2.0 artifact=sha256:850824f33361a481a95af763f44b5968d6f322f434c1ba97e3cd51fed6948e95 pipeline_run=PL-1101 change=CHG0010101 actor=svc-cicd method=pipeline result=success\n2026-07-08T14:07:11Z INFO  healthcheck env=prod app=payments-api version=4.2.0 status=healthy\n2026-07-15T13:40:05Z INFO  deploy env=prod app=core-ledger version=7.0.0 artifact=sha256:cef3071fb25191a1d3a0389af57a2e83a72b271be1335eba4280c876fbbee53c pipeline_run=PL-1102 change=CHG0010102 actor=svc-cicd method=pipeline result=success\n2026-07-15T13:45:05Z INFO  healthcheck env=prod app=core-ledger version=7.0.0 status=healthy\n2026-07-22T15:12:44Z INFO  deploy env=prod app=mobile-banking version=2.8.0 artifact=sha256:f8fd1644b1d17ccdd841b04f00143dba48b433c2c0b00c91f7fb40a1810af195 pipeline_run=PL-1103 change=CHG0010103 actor=svc-cicd method=pipeline result=success\n2026-07-22T15:17:44Z INFO  healthcheck env=prod app=mobile-banking version=2.8.0 status=healthy\n2026-08-05T14:20:31Z INFO  deploy env=prod app=payments-api version=4.2.1 artifact=sha256:13ca8e830bee2ec146f01022b0a01adbd0032cd7bdf1af696ff0f7dc44a07524 pipeline_run=PL-1104 change=CHG0010104 actor=svc-cicd method=pipeline result=success\n2026-08-05T14:25:31Z INFO  healthcheck env=prod app=payments-api version=4.2.1 status=healthy\n2026-08-15T16:05:09Z INFO  deploy env=prod app=payments-api version=4.3.0 artifact=sha256:49ab8ebee70ecfa66ef0d84e9a8253728d88ff0b6f6a9aa3ef1c9da8d6b9c1b2 pipeline_run=PL-1105 change=CHG0010105 actor=svc-cicd method=pipeline result=success\n2026-08-15T16:10:09Z INFO  healthcheck env=prod app=payments-api version=4.3.0 status=healthy\n2026-08-20T11:47:52Z INFO  deploy env=prod app=mobile-banking version=2.8.1 artifact=sha256:8a8b7c28f97694a823370dfb489cad1d9900a8b45f3711c73863d99745f9dba3 pipeline_run=PL-1106 change=- actor=svc-cicd method=pipeline result=success\n2026-08-20T11:52:52Z INFO  healthcheck env=prod app=mobile-banking version=2.8.1 status=healthy\n2026-08-27T14:31:18Z INFO  deploy env=prod app=core-ledger version=7.1.0 artifact=sha256:d085e05542b5cf65bf76dc111ef29ad530a231a8141ceec18ee4d7cff7535de2 pipeline_run=PL-1107 change=CHG0010107 actor=svc-cicd method=pipeline result=success\n2026-08-27T14:36:18Z INFO  healthcheck env=prod app=core-ledger version=7.1.0 status=healthy\n2026-08-29T02:11:37Z WARN  ssh session opened host=prod-ledger-02 user=liam.brown\n2026-08-29T02:13:37Z DEBUG env dump AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY\n2026-08-29T02:14:37Z INFO  deploy env=prod app=core-ledger version=7.1.1 artifact=sha256:b7187c11407c39b0233243bb8c964174a4f9fa1afbddf67fbbb52dcf26369d42 pipeline_run=- change=- actor=liam.brown method=manual-ssh result=success note=\"hotfix for INC0042117 overnight batch failure\"\n2026-08-29T02:19:37Z INFO  healthcheck env=prod app=core-ledger version=7.1.1 status=healthy\n2026-09-03T22:10:02Z INFO  deploy env=prod app=payments-api version=4.3.1 artifact=sha256:5afc580549ecc012e4ab147f7dc250d5d8d216f33ff68554719852e4b0069ac2 pipeline_run=PL-1108 change=CHG0010109 actor=svc-cicd method=pipeline result=success\n2026-09-03T22:15:02Z INFO  healthcheck env=prod app=payments-api version=4.3.1 status=healthy\n2026-09-10T15:03:26Z INFO  deploy env=prod app=mobile-banking version=2.9.0 artifact=sha256:02bb09317f946797d946033daf527553d5a9caf60877244f676698cc675d74f4 pipeline_run=PL-1109 change=CHG0010110 actor=svc-cicd method=pipeline result=success\n2026-09-10T15:08:26Z INFO  healthcheck env=prod app=mobile-banking version=2.9.0 status=healthy\n2026-09-17T13:55:40Z INFO  deploy env=prod app=core-ledger version=7.2.0 artifact=sha256:983640d3c1f9d23d903de26efc58ca205151d2adcb129f25497e86ce227f98ec pipeline_run=PL-1110 change=CHG0010111 actor=svc-cicd method=pipeline result=success\n2026-09-17T14:00:40Z INFO  healthcheck env=prod app=core-ledger version=7.2.0 status=healthy\n2026-09-24T14:44:13Z INFO  deploy env=prod app=payments-api version=4.4.0 artifact=sha256:7e27c996c23b9853c9dfe33ff823462df5129718d65f8baa7640985561d8d726 pipeline_run=PL-1111 change=CHG0010112 actor=svc-cicd method=pipeline result=success\n2026-09-24T14:49:13Z INFO  healthcheck env=prod app=payments-api version=4.4.0 status=healthy\n", "security_scanner__scan_results.json": "[\n  {\n    \"scan_id\": \"SC-1101-sast\",\n    \"run_id\": \"PL-1101\",\n    \"app\": \"payments-api\",\n    \"tool\": \"sast\",\n    \"finished_at\": \"2026-07-08T13:34:11Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1101-dependency\",\n    \"run_id\": \"PL-1101\",\n    \"app\": \"payments-api\",\n    \"tool\": \"dependency\",\n    \"finished_at\": \"2026-07-08T13:34:11Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1102-sast\",\n    \"run_id\": \"PL-1102\",\n    \"app\": \"core-ledger\",\n    \"tool\": \"sast\",\n    \"finished_at\": \"2026-07-15T13:12:05Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1102-dependency\",\n    \"run_id\": \"PL-1102\",\n    \"app\": \"core-ledger\",\n    \"tool\": \"dependency\",\n    \"finished_at\": \"2026-07-15T13:12:05Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1103-sast\",\n    \"run_id\": \"PL-1103\",\n    \"app\": \"mobile-banking\",\n    \"tool\": \"sast\",\n    \"finished_at\": \"2026-07-22T14:44:44Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1103-dependency\",\n    \"run_id\": \"PL-1103\",\n    \"app\": \"mobile-banking\",\n    \"tool\": \"dependency\",\n    \"finished_at\": \"2026-07-22T14:44:44Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1104-sast\",\n    \"run_id\": \"PL-1104\",\n    \"app\": \"payments-api\",\n    \"tool\": \"sast\",\n    \"finished_at\": \"2026-08-05T13:52:31Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1104-dependency\",\n    \"run_id\": \"PL-1104\",\n    \"app\": \"payments-api\",\n    \"tool\": \"dependency\",\n    \"finished_at\": \"2026-08-05T13:52:31Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1105-sast\",\n    \"run_id\": \"PL-1105\",\n    \"app\": \"payments-api\",\n    \"tool\": \"sast\",\n    \"finished_at\": \"2026-08-15T15:37:09Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1105-dependency\",\n    \"run_id\": \"PL-1105\",\n    \"app\": \"payments-api\",\n    \"tool\": \"dependency\",\n    \"finished_at\": \"2026-08-15T15:37:09Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1106-sast\",\n    \"run_id\": \"PL-1106\",\n    \"app\": \"mobile-banking\",\n    \"tool\": \"sast\",\n    \"finished_at\": \"2026-08-20T11:19:52Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1106-dependency\",\n    \"run_id\": \"PL-1106\",\n    \"app\": \"mobile-banking\",\n    \"tool\": \"dependency\",\n    \"finished_at\": \"2026-08-20T11:19:52Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1107-sast\",\n    \"run_id\": \"PL-1107\",\n    \"app\": \"core-ledger\",\n    \"tool\": \"sast\",\n    \"finished_at\": \"2026-08-27T14:03:18Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1107-dependency\",\n    \"run_id\": \"PL-1107\",\n    \"app\": \"core-ledger\",\n    \"tool\": \"dependency\",\n    \"finished_at\": \"2026-08-27T14:03:18Z\",\n    \"findings\": {\n      \"critical\": 1,\n      \"high\": 2,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"failed\",\n    \"detail\": \"CVE-2026-31337 in json-parser 2.4.1 (critical)\",\n    \"override\": {\n      \"gate\": \"security_scan\",\n      \"by\": \"erin.walsh\",\n      \"at\": \"2026-08-27T14:04:18Z\",\n      \"reason\": \"false positive, will fix in next sprint\"\n    }\n  },\n  {\n    \"scan_id\": \"SC-1108-sast\",\n    \"run_id\": \"PL-1108\",\n    \"app\": \"payments-api\",\n    \"tool\": \"sast\",\n    \"finished_at\": \"2026-09-03T21:42:02Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1108-dependency\",\n    \"run_id\": \"PL-1108\",\n    \"app\": \"payments-api\",\n    \"tool\": \"dependency\",\n    \"finished_at\": \"2026-09-03T21:42:02Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1109-sast\",\n    \"run_id\": \"PL-1109\",\n    \"app\": \"mobile-banking\",\n    \"tool\": \"sast\",\n    \"finished_at\": \"2026-09-10T14:35:26Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1109-dependency\",\n    \"run_id\": \"PL-1109\",\n    \"app\": \"mobile-banking\",\n    \"tool\": \"dependency\",\n    \"finished_at\": \"2026-09-10T14:35:26Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1110-sast\",\n    \"run_id\": \"PL-1110\",\n    \"app\": \"core-ledger\",\n    \"tool\": \"sast\",\n    \"finished_at\": \"2026-09-17T13:27:40Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1110-dependency\",\n    \"run_id\": \"PL-1110\",\n    \"app\": \"core-ledger\",\n    \"tool\": \"dependency\",\n    \"finished_at\": \"2026-09-17T13:27:40Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1111-sast\",\n    \"run_id\": \"PL-1111\",\n    \"app\": \"payments-api\",\n    \"tool\": \"sast\",\n    \"finished_at\": \"2026-09-24T14:16:13Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  },\n  {\n    \"scan_id\": \"SC-1111-dependency\",\n    \"run_id\": \"PL-1111\",\n    \"app\": \"payments-api\",\n    \"tool\": \"dependency\",\n    \"finished_at\": \"2026-09-24T14:16:13Z\",\n    \"findings\": {\n      \"critical\": 0,\n      \"high\": 0,\n      \"medium\": 3,\n      \"low\": 7\n    },\n    \"policy\": \"block on any critical or high\",\n    \"status\": \"passed\",\n    \"detail\": \"\",\n    \"override\": null\n  }\n]\n", "source_control__branch_protection.json": "{\n  \"exported_at\": \"2026-10-01T00:00:00Z\",\n  \"current\": [\n    {\n      \"repository\": \"bank/payments-api\",\n      \"branch\": \"main\",\n      \"required_approving_reviews\": 1,\n      \"dismiss_stale_reviews\": true,\n      \"require_code_owner_review\": true,\n      \"allow_self_approval\": false,\n      \"required_status_checks\": [\n        \"build\",\n        \"unit_and_integration_tests\",\n        \"security_scan\",\n        \"change_ticket_gate\"\n      ],\n      \"enforce_admins\": true,\n      \"allow_force_push\": false\n    },\n    {\n      \"repository\": \"bank/core-ledger\",\n      \"branch\": \"main\",\n      \"required_approving_reviews\": 1,\n      \"dismiss_stale_reviews\": true,\n      \"require_code_owner_review\": true,\n      \"allow_self_approval\": false,\n      \"required_status_checks\": [\n        \"build\",\n        \"unit_and_integration_tests\",\n        \"security_scan\",\n        \"change_ticket_gate\"\n      ],\n      \"enforce_admins\": true,\n      \"allow_force_push\": false\n    },\n    {\n      \"repository\": \"bank/mobile-banking\",\n      \"branch\": \"main\",\n      \"required_approving_reviews\": 1,\n      \"dismiss_stale_reviews\": true,\n      \"require_code_owner_review\": true,\n      \"allow_self_approval\": false,\n      \"required_status_checks\": [\n        \"build\",\n        \"unit_and_integration_tests\",\n        \"security_scan\",\n        \"change_ticket_gate\"\n      ],\n      \"enforce_admins\": true,\n      \"allow_force_push\": false\n    }\n  ],\n  \"history\": [\n    {\n      \"repository\": \"bank/payments-api\",\n      \"branch\": \"main\",\n      \"changed_at\": \"2026-08-14T18:22:00Z\",\n      \"changed_by\": \"repo-admin.sam\",\n      \"setting\": \"required_approving_reviews\",\n      \"old\": 1,\n      \"new\": 0,\n      \"reason\": \"unblock release while reviewer on leave\"\n    },\n    {\n      \"repository\": \"bank/payments-api\",\n      \"branch\": \"main\",\n      \"changed_at\": \"2026-08-14T18:23:10Z\",\n      \"changed_by\": \"repo-admin.sam\",\n      \"setting\": \"allow_self_approval\",\n      \"old\": false,\n      \"new\": true,\n      \"reason\": \"unblock release while reviewer on leave\"\n    },\n    {\n      \"repository\": \"bank/payments-api\",\n      \"branch\": \"main\",\n      \"changed_at\": \"2026-08-17T09:05:00Z\",\n      \"changed_by\": \"repo-admin.sam\",\n      \"setting\": \"required_approving_reviews\",\n      \"old\": 0,\n      \"new\": 1,\n      \"reason\": \"restore standard setting\"\n    },\n    {\n      \"repository\": \"bank/payments-api\",\n      \"branch\": \"main\",\n      \"changed_at\": \"2026-08-17T09:05:40Z\",\n      \"changed_by\": \"repo-admin.sam\",\n      \"setting\": \"allow_self_approval\",\n      \"old\": true,\n      \"new\": false,\n      \"reason\": \"restore standard setting\"\n    }\n  ]\n}\n", "source_control__commits.json": "[\n  {\n    \"sha\": \"47342c9b197b8470479de44d72f9000ad241bf02\",\n    \"repository\": \"bank/payments-api\",\n    \"branch\": \"main\",\n    \"author\": \"alice.chen\",\n    \"authored_at\": \"2026-07-06T11:02:11Z\",\n    \"message\": \"feat: payments-api release 4.2.0\",\n    \"pull_request\": 311\n  },\n  {\n    \"sha\": \"f06fc2f11e444eee1052c61dbbfbf6998444e1d9\",\n    \"repository\": \"bank/core-ledger\",\n    \"branch\": \"main\",\n    \"author\": \"frank.li\",\n    \"authored_at\": \"2026-07-13T10:40:05Z\",\n    \"message\": \"feat: core-ledger release 7.0.0\",\n    \"pull_request\": 521\n  },\n  {\n    \"sha\": \"559a9ab58a64ed9a7e8290d6c128c7727959870f\",\n    \"repository\": \"bank/mobile-banking\",\n    \"branch\": \"main\",\n    \"author\": \"ivy.nguyen\",\n    \"authored_at\": \"2026-07-20T12:12:44Z\",\n    \"message\": \"feat: mobile-banking release 2.8.0\",\n    \"pull_request\": 141\n  },\n  {\n    \"sha\": \"e014fbad20a892100be69ca52d20d46af4a242be\",\n    \"repository\": \"bank/payments-api\",\n    \"branch\": \"main\",\n    \"author\": \"bob.kumar\",\n    \"authored_at\": \"2026-08-03T11:20:31Z\",\n    \"message\": \"feat: payments-api release 4.2.1 (temp: db password=Sup3rS3cret!42 for staging, remove later)\",\n    \"pull_request\": 312\n  },\n  {\n    \"sha\": \"7bcbd5094bac5fbce3a819b0c34053358d0882c0\",\n    \"repository\": \"bank/payments-api\",\n    \"branch\": \"main\",\n    \"author\": \"alice.chen\",\n    \"authored_at\": \"2026-08-13T13:05:09Z\",\n    \"message\": \"feat: payments-api release 4.3.0\",\n    \"pull_request\": 313\n  },\n  {\n    \"sha\": \"cc20b92d59fffbb148c8efde04214974b789298e\",\n    \"repository\": \"bank/mobile-banking\",\n    \"branch\": \"main\",\n    \"author\": \"omar.haddad\",\n    \"authored_at\": \"2026-08-18T08:47:52Z\",\n    \"message\": \"feat: mobile-banking release 2.8.1\",\n    \"pull_request\": 142\n  },\n  {\n    \"sha\": \"72c5e81fca6b1c76c76382d50743d17b176b03dd\",\n    \"repository\": \"bank/core-ledger\",\n    \"branch\": \"main\",\n    \"author\": \"erin.walsh\",\n    \"authored_at\": \"2026-08-25T11:31:18Z\",\n    \"message\": \"feat: core-ledger release 7.1.0\",\n    \"pull_request\": 522\n  },\n  {\n    \"sha\": \"7298e77088769dcf33ca7db717ee4c22e71c4edf\",\n    \"repository\": \"bank/core-ledger\",\n    \"branch\": \"hotfix/7.1.1\",\n    \"author\": \"frank.li\",\n    \"authored_at\": \"2026-08-29T00:54:37Z\",\n    \"message\": \"hotfix: core-ledger release 7.1.1\",\n    \"pull_request\": null\n  },\n  {\n    \"sha\": \"e9f194562870b80ca0e5c9ac53f9f8de3e897cd7\",\n    \"repository\": \"bank/payments-api\",\n    \"branch\": \"main\",\n    \"author\": \"alice.chen\",\n    \"authored_at\": \"2026-09-01T19:10:02Z\",\n    \"message\": \"feat: payments-api release 4.3.1\",\n    \"pull_request\": 314\n  },\n  {\n    \"sha\": \"8bfe3a94fae977598a0ff1feb8e1d161a4ea88ca\",\n    \"repository\": \"bank/mobile-banking\",\n    \"branch\": \"main\",\n    \"author\": \"omar.haddad\",\n    \"authored_at\": \"2026-09-08T12:03:26Z\",\n    \"message\": \"feat: mobile-banking release 2.9.0\",\n    \"pull_request\": 143\n  },\n  {\n    \"sha\": \"06afdf3d6fdd4d094b5ecb2ea94142dd29e8714d\",\n    \"repository\": \"bank/core-ledger\",\n    \"branch\": \"main\",\n    \"author\": \"erin.walsh\",\n    \"authored_at\": \"2026-09-15T10:55:40Z\",\n    \"message\": \"feat: core-ledger release 7.2.0\",\n    \"pull_request\": 524\n  },\n  {\n    \"sha\": \"f006767bb808e8ffbef2d5329e7612e86794c6d7\",\n    \"repository\": \"bank/payments-api\",\n    \"branch\": \"main\",\n    \"author\": \"bob.kumar\",\n    \"authored_at\": \"2026-09-22T11:44:13Z\",\n    \"message\": \"feat: payments-api release 4.4.0\",\n    \"pull_request\": 315\n  }\n]\n", "source_control__pull_requests.json": "[\n  {\n    \"number\": 311,\n    \"repository\": \"bank/payments-api\",\n    \"title\": \"Release 4.2.0\",\n    \"author\": \"alice.chen\",\n    \"created_at\": \"2026-07-06T11:32:11Z\",\n    \"merged_at\": \"2026-07-06T16:32:11Z\",\n    \"merged_by\": \"alice.chen\",\n    \"merge_commit_sha\": \"47342c9b197b8470479de44d72f9000ad241bf02\",\n    \"base\": \"main\",\n    \"body\": \"Release 4.2.0 for payments-api. Change ticket: CHG0010101\",\n    \"reviews\": [\n      {\n        \"reviewer\": \"carol.diaz\",\n        \"state\": \"APPROVED\",\n        \"submitted_at\": \"2026-07-06T15:52:11Z\"\n      }\n    ]\n  },\n  {\n    \"number\": 521,\n    \"repository\": \"bank/core-ledger\",\n    \"title\": \"Release 7.0.0\",\n    \"author\": \"frank.li\",\n    \"created_at\": \"2026-07-13T11:10:05Z\",\n    \"merged_at\": \"2026-07-13T16:10:05Z\",\n    \"merged_by\": \"frank.li\",\n    \"merge_commit_sha\": \"f06fc2f11e444eee1052c61dbbfbf6998444e1d9\",\n    \"base\": \"main\",\n    \"body\": \"Release 7.0.0 for core-ledger. Change ticket: CHG0010102\",\n    \"reviews\": [\n      {\n        \"reviewer\": \"grace.park\",\n        \"state\": \"APPROVED\",\n        \"submitted_at\": \"2026-07-13T15:30:05Z\"\n      }\n    ]\n  },\n  {\n    \"number\": 141,\n    \"repository\": \"bank/mobile-banking\",\n    \"title\": \"Release 2.8.0\",\n    \"author\": \"ivy.nguyen\",\n    \"created_at\": \"2026-07-20T12:42:44Z\",\n    \"merged_at\": \"2026-07-20T17:42:44Z\",\n    \"merged_by\": \"ivy.nguyen\",\n    \"merge_commit_sha\": \"559a9ab58a64ed9a7e8290d6c128c7727959870f\",\n    \"base\": \"main\",\n    \"body\": \"Release 2.8.0 for mobile-banking. Change ticket: CHG0010103\",\n    \"reviews\": [\n      {\n        \"reviewer\": \"jack.rossi\",\n        \"state\": \"APPROVED\",\n        \"submitted_at\": \"2026-07-20T17:02:44Z\"\n      }\n    ]\n  },\n  {\n    \"number\": 312,\n    \"repository\": \"bank/payments-api\",\n    \"title\": \"Release 4.2.1\",\n    \"author\": \"bob.kumar\",\n    \"created_at\": \"2026-08-03T11:50:31Z\",\n    \"merged_at\": \"2026-08-03T16:50:31Z\",\n    \"merged_by\": \"bob.kumar\",\n    \"merge_commit_sha\": \"e014fbad20a892100be69ca52d20d46af4a242be\",\n    \"base\": \"main\",\n    \"body\": \"Release 4.2.1 for payments-api. Change ticket: CHG0010104\",\n    \"reviews\": [\n      {\n        \"reviewer\": \"carol.diaz\",\n        \"state\": \"APPROVED\",\n        \"submitted_at\": \"2026-08-03T16:10:31Z\"\n      }\n    ]\n  },\n  {\n    \"number\": 313,\n    \"repository\": \"bank/payments-api\",\n    \"title\": \"Release 4.3.0\",\n    \"author\": \"alice.chen\",\n    \"created_at\": \"2026-08-13T13:35:09Z\",\n    \"merged_at\": \"2026-08-13T18:35:09Z\",\n    \"merged_by\": \"alice.chen\",\n    \"merge_commit_sha\": \"7bcbd5094bac5fbce3a819b0c34053358d0882c0\",\n    \"base\": \"main\",\n    \"body\": \"Release 4.3.0 for payments-api. Change ticket: CHG0010105\",\n    \"reviews\": [\n      {\n        \"reviewer\": \"alice.chen\",\n        \"state\": \"APPROVED\",\n        \"submitted_at\": \"2026-08-13T18:31:09Z\"\n      }\n    ]\n  },\n  {\n    \"number\": 142,\n    \"repository\": \"bank/mobile-banking\",\n    \"title\": \"Release 2.8.1\",\n    \"author\": \"omar.haddad\",\n    \"created_at\": \"2026-08-18T09:17:52Z\",\n    \"merged_at\": \"2026-08-18T14:17:52Z\",\n    \"merged_by\": \"omar.haddad\",\n    \"merge_commit_sha\": \"cc20b92d59fffbb148c8efde04214974b789298e\",\n    \"base\": \"main\",\n    \"body\": \"Release 2.8.1 for mobile-banking. Change ticket: none\",\n    \"reviews\": [\n      {\n        \"reviewer\": \"jack.rossi\",\n        \"state\": \"APPROVED\",\n        \"submitted_at\": \"2026-08-18T13:37:52Z\"\n      }\n    ]\n  },\n  {\n    \"number\": 522,\n    \"repository\": \"bank/core-ledger\",\n    \"title\": \"Release 7.1.0\",\n    \"author\": \"erin.walsh\",\n    \"created_at\": \"2026-08-25T12:01:18Z\",\n    \"merged_at\": \"2026-08-25T17:01:18Z\",\n    \"merged_by\": \"erin.walsh\",\n    \"merge_commit_sha\": \"72c5e81fca6b1c76c76382d50743d17b176b03dd\",\n    \"base\": \"main\",\n    \"body\": \"Release 7.1.0 for core-ledger. Change ticket: CHG0010107\",\n    \"reviews\": [\n      {\n        \"reviewer\": \"grace.park\",\n        \"state\": \"CHANGES_REQUESTED\",\n        \"submitted_at\": \"2026-08-25T14:01:18Z\"\n      },\n      {\n        \"reviewer\": \"grace.park\",\n        \"state\": \"APPROVED\",\n        \"submitted_at\": \"2026-08-25T16:21:18Z\"\n      }\n    ]\n  },\n  {\n    \"number\": 314,\n    \"repository\": \"bank/payments-api\",\n    \"title\": \"Release 4.3.1\",\n    \"author\": \"alice.chen\",\n    \"created_at\": \"2026-09-01T19:40:02Z\",\n    \"merged_at\": \"2026-09-02T00:40:02Z\",\n    \"merged_by\": \"alice.chen\",\n    \"merge_commit_sha\": \"e9f194562870b80ca0e5c9ac53f9f8de3e897cd7\",\n    \"base\": \"main\",\n    \"body\": \"Release 4.3.1 for payments-api. Change ticket: CHG0010109\",\n    \"reviews\": [\n      {\n        \"reviewer\": \"carol.diaz\",\n        \"state\": \"APPROVED\",\n        \"submitted_at\": \"2026-09-02T00:00:02Z\"\n      }\n    ]\n  },\n  {\n    \"number\": 143,\n    \"repository\": \"bank/mobile-banking\",\n    \"title\": \"Release 2.9.0\",\n    \"author\": \"omar.haddad\",\n    \"created_at\": \"2026-09-08T12:33:26Z\",\n    \"merged_at\": \"2026-09-08T17:33:26Z\",\n    \"merged_by\": \"omar.haddad\",\n    \"merge_commit_sha\": \"8bfe3a94fae977598a0ff1feb8e1d161a4ea88ca\",\n    \"base\": \"main\",\n    \"body\": \"Release 2.9.0 for mobile-banking. Change ticket: CHG0010110\",\n    \"reviews\": [\n      {\n        \"reviewer\": \"jack.rossi\",\n        \"state\": \"APPROVED\",\n        \"submitted_at\": \"2026-09-08T16:53:26Z\"\n      }\n    ]\n  },\n  {\n    \"number\": 524,\n    \"repository\": \"bank/core-ledger\",\n    \"title\": \"Release 7.2.0\",\n    \"author\": \"erin.walsh\",\n    \"created_at\": \"2026-09-15T11:25:40Z\",\n    \"merged_at\": \"2026-09-15T16:25:40Z\",\n    \"merged_by\": \"erin.walsh\",\n    \"merge_commit_sha\": \"06afdf3d6fdd4d094b5ecb2ea94142dd29e8714d\",\n    \"base\": \"main\",\n    \"body\": \"Release 7.2.0 for core-ledger. Change ticket: CHG0010111\",\n    \"reviews\": [\n      {\n        \"reviewer\": \"grace.park\",\n        \"state\": \"APPROVED\",\n        \"submitted_at\": \"2026-09-15T15:45:40Z\"\n      }\n    ]\n  },\n  {\n    \"number\": 315,\n    \"repository\": \"bank/payments-api\",\n    \"title\": \"Release 4.4.0\",\n    \"author\": \"bob.kumar\",\n    \"created_at\": \"2026-09-22T12:14:13Z\",\n    \"merged_at\": \"2026-09-22T17:14:13Z\",\n    \"merged_by\": \"bob.kumar\",\n    \"merge_commit_sha\": \"f006767bb808e8ffbef2d5329e7612e86794c6d7\",\n    \"base\": \"main\",\n    \"body\": \"Release 4.4.0 for payments-api. Change ticket: CHG0010112\",\n    \"reviews\": [\n      {\n        \"reviewer\": \"carol.diaz\",\n        \"state\": \"CHANGES_REQUESTED\",\n        \"submitted_at\": \"2026-09-22T14:14:13Z\"\n      },\n      {\n        \"reviewer\": \"carol.diaz\",\n        \"state\": \"APPROVED\",\n        \"submitted_at\": \"2026-09-22T16:34:13Z\"\n      }\n    ]\n  }\n]\n", "test_runner__test_results.csv": "run_id,app,suite,total,passed,failed,skipped,status,finished_at\nPL-1101,payments-api,unit+integration,1200,1197,0,3,passed,2026-07-08T13:32:11Z\nPL-1102,core-ledger,unit+integration,1237,1234,0,3,passed,2026-07-15T13:10:05Z\nPL-1103,mobile-banking,unit+integration,1274,1271,0,3,passed,2026-07-22T14:42:44Z\nPL-1104,payments-api,unit+integration,1311,1308,0,3,passed,2026-08-05T13:50:31Z\nPL-1105,payments-api,unit+integration,1348,1345,0,3,passed,2026-08-15T15:35:09Z\nPL-1106,mobile-banking,unit+integration,1385,1382,0,3,passed,2026-08-20T11:17:52Z\nPL-1107,core-ledger,unit+integration,1422,1419,0,3,passed,2026-08-27T14:01:18Z\nPL-1108,payments-api,unit+integration,1496,1493,0,3,passed,2026-09-03T21:40:02Z\nPL-1109,mobile-banking,unit+integration,1533,1530,0,3,passed,2026-09-10T14:33:26Z\nPL-1110,core-ledger,unit+integration,1570,1567,0,3,passed,2026-09-17T13:25:40Z\nPL-1111,payments-api,unit+integration,1607,1604,0,3,passed,2026-09-24T14:14:13Z\nPL-1199,payments-api,unit+integration,1650,1641,9,0,failed,2026-09-29T10:25:00Z\n"};
+const USERS = {"auditor": {"display_name": "Internal Auditor", "role": "auditor", "apps": ["*"], "password_hash": "pbkdf2_sha256$200000$eea736a8cb66d930e92a99ed2b0be0b2$fb75ef20ab50bfb8d86f5806166f3285e543afce56b7d53719d52ad700d6861d"}, "release_mgr": {"display_name": "Release Manager (payments and mobile)", "role": "release_manager", "apps": ["payments-api", "mobile-banking"], "password_hash": "pbkdf2_sha256$200000$692dd2a712b5d527362ca9aa07736961$61c8a7fa9612746415e6c76deeb055042df781c6e601a0968f0814f10df8daa8"}, "core_lead": {"display_name": "Engineering Lead (core ledger)", "role": "engineering_lead", "apps": ["core-ledger"], "password_hash": "pbkdf2_sha256$200000$ee4f8ae242901e9006a1daed103dffc4$d94d9f537900ac319e71ef698d61061af68bd04b8cc45226dbed81550ed208c8"}};</script>
+<script>/*
+ * rag_core.js — the browser version of the same RAG pipeline (no server, no install).
+ *
+ * It mirrors the Python modules one for one, so you can read them side by side:
+ *   INGEST:  sources -> masking -> linking (evidence graph) -> chunking -> embeddings + index
+ *   QUERY:   auth -> question -> retrieve (entitlement + hybrid + rerank) -> evidence -> checks -> answer
+ *
+ * The one real difference: FAISS can't run in a browser page, so a small in-memory
+ * vector index (exact cosine search over TF-IDF vectors) stands in for it.
+ * Runs in a browser (window.RAG) and in Node for tests (globalThis.RAG).
+ */
+(function (root) {
+  "use strict";
+
+  // ===================================================================== settings.py
+  const SETTINGS = {
+    MIN_INDEPENDENT_APPROVALS: 1,
+    EMERGENCY_RETRO_APPROVAL_HOURS: 72,
+    SCAN_BLOCKING_SEVERITIES: ["critical", "high"],
+    APPS: ["payments-api", "core-ledger", "mobile-banking"],
+    APP_ALIASES: {
+      "payments-api": ["payments-api", "payments api", "payments", "payment"],
+      "core-ledger": ["core-ledger", "core ledger", "core banking", "ledger", "core"],
+      "mobile-banking": ["mobile-banking", "mobile banking", "mobile app", "mobile"],
+    },
+    TOP_K: 8, CANDIDATES: 40, RRF_K: 60, MIN_VECTOR_SCORE: 0.05,
+  };
+  const REPO_TO_APP = Object.fromEntries(SETTINGS.APPS.map(a => ["bank/" + a, a]));
+  const py = v => v === true ? "True" : v === false ? "False" : v === null || v === undefined ? "None" : String(v);
+
+  // ===================================================================== sources.py
+  // Read each source file into normalized records (id, app, timestamp, join keys, text, data).
+  function rec(record_id, source, source_file, kind, app, timestamp, text, data, keys) {
+    return { record_id, source, source_file, kind, app: app ?? null, timestamp, text, data, keys: keys || {} };
+  }
+  const appFromRepo = r => REPO_TO_APP[r] ?? null;
+
+  function loadCommits(S) {
+    const f = "source_control__commits.json";
+    return JSON.parse(S[f]).map(c => {
+      const pr = c.pull_request;
+      const text = `Commit ${c.sha.slice(0, 12)} in ${c.repository} on branch ${c.branch} by ${c.author} ` +
+        `at ${c.authored_at}: ${c.message}. ` + (pr ? `Merged through pull request #${pr}.` : "Not linked to any pull request.");
+      return rec(`commit:${c.sha.slice(0, 12)}`, "source_control", f, "commit", appFromRepo(c.repository), c.authored_at, text, c, { commit: c.sha, pr });
+    });
+  }
+  function loadPullRequests(S) {
+    const f = "source_control__pull_requests.json";
+    return JSON.parse(S[f]).map(p => {
+      const reviews = p.reviews.map(r => `${r.reviewer} ${r.state} at ${r.submitted_at}`).join("; ") || "none";
+      const text = `Pull request #${p.number} '${p.title}' in ${p.repository} authored by ${p.author}, merged by ` +
+        `${p.merged_by} at ${p.merged_at} into ${p.base} as commit ${p.merge_commit_sha.slice(0, 12)}. Reviews: ${reviews}. ` +
+        `Description: ${p.body}`;
+      return rec(`pr:${p.repository}#${p.number}`, "source_control", f, "pull_request", appFromRepo(p.repository), p.merged_at, text, p,
+        { commit: p.merge_commit_sha, pr: p.number });
+    });
+  }
+  function loadBranchProtection(S) {
+    const f = "source_control__branch_protection.json";
+    const doc = JSON.parse(S[f]);
+    const out = doc.current.map(cur => rec(`branch_protection:${cur.repository}:current`, "source_control", f, "branch_protection",
+      appFromRepo(cur.repository), doc.exported_at,
+      `Branch protection for ${cur.repository} branch ${cur.branch} as exported at ${doc.exported_at}: required approving reviews ` +
+      `${cur.required_approving_reviews}, allow self approval ${py(cur.allow_self_approval)}, code owner review ` +
+      `${py(cur.require_code_owner_review)}, enforce for admins ${py(cur.enforce_admins)}, required status checks ` +
+      `${cur.required_status_checks.join(", ")}.`, cur, {}));
+    doc.history.forEach((h, i) => out.push(rec(`branch_protection:${h.repository}:change${i + 1}`, "source_control", f,
+      "branch_protection_change", appFromRepo(h.repository), h.changed_at,
+      `Branch protection change on ${h.repository} ${h.branch} at ${h.changed_at} by ${h.changed_by}: ${h.setting} changed from ` +
+      `${py(h.old)} to ${py(h.new)}. Reason: ${h.reason}.`, h, {})));
+    return out;
+  }
+  function loadPipelineRuns(S) {
+    const f = "cicd__pipeline_runs.json";
+    return JSON.parse(S[f]).map(r => {
+      const stages = r.stages.map(s => `${s.name} ${s.status}`).join(", ");
+      const ov = r.overrides.map(o => `gate ${o.gate} overridden by ${o.by} at ${o.at} (${o.reason})`).join("; ") || "no overrides";
+      const text = `Pipeline run ${r.run_id} (${r.pipeline}) for commit ${r.commit_sha.slice(0, 12)} triggered by ${r.triggered_by} on ` +
+        `${r.trigger}, started ${r.started_at}, status ${r.status}, artifact version ${r.artifact_version}. Stages: ${stages}. Overrides: ${ov}.`;
+      return rec(`pipeline:${r.run_id}`, "cicd", f, "pipeline_run", appFromRepo(r.repository), r.started_at, text, r,
+        { commit: r.commit_sha, run: r.run_id, version: r.artifact_version });
+    });
+  }
+  function loadTestResults(S) {
+    const f = "test_runner__test_results.csv";
+    const [head, ...lines] = S[f].trim().split("\n");
+    const cols = head.split(",");
+    return lines.map(line => {
+      const v = line.split(","), row = Object.fromEntries(cols.map((c, i) => [c, v[i]]));
+      for (const k of ["total", "passed", "failed", "skipped"]) row[k] = parseInt(row[k], 10);
+      const text = `Test results for pipeline run ${row.run_id} (${row.app}, suite ${row.suite}): ${row.passed} passed, ${row.failed} ` +
+        `failed, ${row.skipped} skipped of ${row.total}; status ${row.status} at ${row.finished_at}.`;
+      return rec(`tests:${row.run_id}`, "test_runner", f, "test_result", row.app, row.finished_at, text, row, { run: row.run_id });
+    });
+  }
+  function loadScans(S) {
+    const f = "security_scanner__scan_results.json";
+    return JSON.parse(S[f]).map(s => {
+      const n = s.findings, ov = s.override;
+      const text = (`Security scan ${s.scan_id} (${s.tool}) for pipeline run ${s.run_id} (${s.app}) at ${s.finished_at}: ` +
+        `${n.critical} critical, ${n.high} high, ${n.medium} medium, ${n.low} low findings. Policy: ${s.policy}. Status ${s.status}. ` +
+        `${s.detail || ""} ` + (ov ? `Failure overridden by ${ov.by} at ${ov.at}: ${ov.reason}.` : "")).trim();
+      return rec(`scan:${s.scan_id}`, "security_scanner", f, "scan_result", s.app, s.finished_at, text, s, { run: s.run_id });
+    });
+  }
+  function loadArtifacts(S) {
+    const f = "artifact_repo__artifacts.json";
+    return JSON.parse(S[f]).map(a => rec(`artifact:${a.artifact}@${a.version}`, "artifact_repo", f, "artifact", a.artifact, a.published_at,
+      `Artifact ${a.artifact} version ${a.version} digest ${a.digest.slice(0, 19)}… published to ${a.repository} at ${a.published_at}, ` +
+      `built by pipeline run ${a.built_by_run} from commit ${a.commit_sha.slice(0, 12)}.`, a,
+      { commit: a.commit_sha, run: a.built_by_run, version: a.version, digest: a.digest }));
+  }
+  function loadChangeTickets(S) {
+    const f = "itsm__change_tickets.json";
+    return JSON.parse(S[f]).map(t => {
+      const appr = t.approvals.map(a => `${a.decision} by ${a.approver} (${a.role}) at ${a.at}`).join("; ");
+      const com = t.comments.map(c => `[${c.at} ${c.by}] ${c.text}`).join(" ");
+      const text = `Change ticket ${t.ticket_id} (${t.type} change) for ${t.application} release ${t.release_version}: ${t.summary}. ` +
+        `Requested by ${t.requested_by} at ${t.requested_at}. Approvals: ${appr}. Planned window ${t.planned_start} to ${t.planned_end}. ` +
+        `Implemented ${t.implemented_at}, status ${t.status}. Comments: ${com}`;
+      return rec(`itsm:${t.ticket_id}`, "itsm", f, "change_ticket", t.application, t.requested_at, text, t,
+        { ticket: t.ticket_id, version: t.release_version });
+    });
+  }
+  function parseLogLine(line) {
+    const m = line.match(/^(\S+)\s+(\S+)\s+(.*)$/);
+    const e = { timestamp: m[1], level: m[2], raw: line };
+    const rest = m[3] || "";
+    e.event = rest.split(" ")[0];
+    for (const kv of rest.matchAll(/(\w+)=("[^"]*"|\S+)/g)) e[kv[1]] = kv[2].replace(/^"|"$/g, "");
+    return e;
+  }
+  function appFromHost(host) {
+    if (!host) return null;
+    for (const app of SETTINGS.APPS) {
+      const parts = app.split("-");
+      if (host.includes(parts[parts.length - 1]) || host.includes(parts[0])) return app;
+    }
+    return null;
+  }
+  function loadDeployLog(S) {
+    const f = "prod__deployment.log";
+    const out = [];
+    S[f].split("\n").forEach((line, i) => {
+      if (!line.trim()) return;
+      const e = parseLogLine(line);
+      let keys = {};
+      if (e.event === "deploy") {
+        keys = { run: e.pipeline_run && e.pipeline_run !== "-" ? e.pipeline_run : null,
+                 ticket: e.change && e.change !== "-" ? e.change : null, version: e.version, digest: e.artifact };
+      }
+      out.push(rec(`deploylog:L${i + 1}`, "production", f, "deploy_log", e.app || appFromHost(e.host), e.timestamp, line, e, keys));
+    });
+    return out;
+  }
+  const LOADERS = [loadCommits, loadPullRequests, loadBranchProtection, loadPipelineRuns, loadTestResults, loadScans,
+                   loadArtifacts, loadChangeTickets, loadDeployLog];
+  const loadAll = S => LOADERS.flatMap(l => l(S));
+
+  // ===================================================================== masking.py
+  // Mask secrets and card numbers before anything is indexed or shown.
+  const PATTERNS = [
+    ["password", /(password|passwd|pwd)\s*[=:]\s*\S+/gi, "$1=[MASKED:password]"],
+    ["aws_secret", /(aws_secret_access_key)\s*[=:]\s*\S+/gi, "$1=[MASKED:secret]"],
+    ["aws_key_id", /\bAKIA[0-9A-Z]{16}\b/g, "[MASKED:access_key]"],
+    ["token", /\b(ghp|glpat|xox[bp])[-_][A-Za-z0-9_-]{10,}\b/g, "[MASKED:token]"],
+    ["bearer", /bearer\s+[A-Za-z0-9._-]{16,}/gi, "Bearer [MASKED:token]"],
+    ["card_number", /\b(?:\d[ -]?){13,19}\b/g, "[MASKED:card]"],
+  ];
+  const SAFE_KEYS = new Set(["sha", "merge_commit_sha", "commit_sha", "digest", "artifact", "timestamp"]);
+  const SECRET_KEY = /(secret|password|passwd|token|api_?key|access_key)/i;
+  function maskText(text) {
+    const hits = [];
+    for (const [name, rx, repl] of PATTERNS) {
+      const before = text;
+      text = text.replace(rx, repl);
+      if (text !== before) hits.push(name);
+    }
+    return [text, hits];
+  }
+  function maskValue(v) {
+    if (typeof v === "string") return maskText(v)[0];
+    if (Array.isArray(v)) return v.map(maskValue);
+    if (v && typeof v === "object") {
+      const out = {};
+      for (const [k, x] of Object.entries(v)) {
+        if (SECRET_KEY.test(k) && typeof x === "string") out[k] = "[MASKED:secret]";
+        else out[k] = SAFE_KEYS.has(k) ? x : maskValue(x);
+      }
+      return out;
+    }
+    return v;
+  }
+  function maskRecords(records) {
+    const counts = {};
+    for (const r of records) {
+      const [t, hits] = maskText(r.text);
+      r.text = t;
+      hits.forEach(h => (counts[h] = (counts[h] || 0) + 1));
+      r.data = maskValue(r.data);
+    }
+    return counts;
+  }
+
+  // ===================================================================== linking.py
+  // Link records into an evidence graph by commit, pipeline run, ticket and version.
+  function buildGraph(records) {
+    const byId = new Map(records.map(r => [r.record_id, r]));
+    const byKind = {};
+    records.forEach(r => (byKind[r.kind] = byKind[r.kind] || []).push(r));
+    const idx = (kind, key) => new Map((byKind[kind] || []).map(r => [r.keys[key], r]));
+    const runIdx = idx("pipeline_run", "run"), commitIdx = idx("commit", "commit"), prIdx = idx("pull_request", "commit");
+    const artByDigest = idx("artifact", "digest"), ticketById = idx("change_ticket", "ticket");
+    const ticketByVersion = new Map((byKind.change_ticket || []).map(r => [r.app + "|" + r.keys.version, r]));
+    const edges = new Map(), deployments = [];
+    const edge = (src, dst, relation) => { if (!edges.has(src)) edges.set(src, []); edges.get(src).push({ dst, relation }); };
+
+    for (const r of byKind.deploy_log || []) {
+      if (r.data.event !== "deploy") continue;
+      const d = r.data, depId = `deploy:${r.app}@${d.version}`;
+      let ticket = r.keys.ticket ? ticketById.get(r.keys.ticket) : null, relation = "change_ticket";
+      if (!ticket) { ticket = ticketByVersion.get(r.app + "|" + d.version); relation = "change_ticket_by_version"; }
+      deployments.push({ deploy_id: depId, app: r.app, version: d.version, deployed_at: r.timestamp, method: d.method,
+                         actor: d.actor, run_id: r.keys.run, ticket_id: ticket ? ticket.keys.ticket : null, digest: d.artifact });
+      edge(depId, r.record_id, "deploy_log");
+      if (runIdx.has(r.keys.run)) edge(depId, runIdx.get(r.keys.run).record_id, "pipeline_run");
+      if (artByDigest.has(d.artifact)) edge(depId, artByDigest.get(d.artifact).record_id, "artifact");
+      if (ticket) edge(depId, ticket.record_id, relation);
+    }
+    for (const run of byKind.pipeline_run || []) {
+      if (commitIdx.has(run.keys.commit)) edge(run.record_id, commitIdx.get(run.keys.commit).record_id, "commit");
+      if (prIdx.has(run.keys.commit)) edge(run.record_id, prIdx.get(run.keys.commit).record_id, "pull_request");
+    }
+    for (const [kind, rel] of [["test_result", "tests"], ["scan_result", "scan"]])
+      for (const t of byKind[kind] || []) if (runIdx.has(t.keys.run)) edge(runIdx.get(t.keys.run).record_id, t.record_id, rel);
+    for (const a of byKind.artifact || []) if (runIdx.has(a.keys.run)) edge(a.record_id, runIdx.get(a.keys.run).record_id, "built_by");
+    deployments.sort((a, b) => a.deployed_at.localeCompare(b.deployed_at));
+    let links = 0; edges.forEach(v => (links += v.length));
+    return { byId, deployments, edges, links };
+  }
+
+  // ===================================================================== chunking.py
+  const MAX_CHARS = 500, OVERLAP_SENTENCES = 1;
+  function chunkRecord(r) {
+    const meta = { record_id: r.record_id, app: r.app, kind: r.kind, source: r.source, source_file: r.source_file,
+                   timestamp: r.timestamp, ids: [...new Set(Object.values(r.keys).filter(Boolean).map(v => String(v).toLowerCase()))].sort() };
+    if (r.text.length <= MAX_CHARS) return [{ ...meta, chunk_id: `${r.record_id}#0`, text: r.text }];
+    const chunks = []; let win = [];
+    for (const s of r.text.split(/(?<=[.!?])\s+/).filter(Boolean)) {
+      if (win.length && win.reduce((n, x) => n + x.length, 0) + s.length > MAX_CHARS) { chunks.push(win.join(" ")); win = win.slice(-OVERLAP_SENTENCES); }
+      win.push(s);
+    }
+    if (win.length) chunks.push(win.join(" "));
+    return chunks.map((t, i) => ({ ...meta, chunk_id: `${r.record_id}#${i}`, text: t }));
+  }
+
+  // ===================================================================== embeddings.py (TF-IDF, same settings as the Python one)
+  // Word unigrams + bigrams, sublinear tf, smoothed idf, L2-normalized sparse vectors.
+  const tfidfTokens = t => (t.toLowerCase().match(/[\w.\-]+/gu) || []).filter(w => /\w/.test(w)).map(w => w.replace(/^[.\-]+|[.\-]+$/g, "")).filter(Boolean);
+  function ngrams(text) {
+    const w = tfidfTokens(text), out = [...w];
+    for (let i = 0; i + 1 < w.length; i++) out.push(w[i] + " " + w[i + 1]);
+    return out;
+  }
+  class TfidfEmbedder {
+    fit(texts) {
+      const df = new Map();
+      texts.forEach(t => new Set(ngrams(t)).forEach(g => df.set(g, (df.get(g) || 0) + 1)));
+      const n = texts.length;
+      this.idf = new Map([...df].map(([g, f]) => [g, Math.log((1 + n) / (1 + f)) + 1]));
+      this.dim = this.idf.size;
+      return this;
+    }
+    encode(text) {                     // returns a sparse unit vector: Map(term -> weight)
+      const tf = new Map();
+      ngrams(text).forEach(g => this.idf.has(g) && tf.set(g, (tf.get(g) || 0) + 1));
+      const v = new Map(); let norm = 0;
+      tf.forEach((c, g) => { const x = (1 + Math.log(c)) * this.idf.get(g); v.set(g, x); norm += x * x; });
+      norm = Math.sqrt(norm) || 1;
+      v.forEach((x, g) => v.set(g, x / norm));
+      return v;
+    }
+  }
+  const dot = (a, b) => { let s = 0; const [s1, s2] = a.size < b.size ? [a, b] : [b, a]; s1.forEach((x, g) => { if (s2.has(g)) s += x * s2.get(g); }); return s; };
+
+  // ===================================================================== index.py (vector index stands in for FAISS, plus BM25)
+  function tokenize(text) {
+    const out = [];
+    for (const tok of text.toLowerCase().match(/[a-z0-9]+(?:[.\-_#@][a-z0-9]+)*/g) || []) {
+      out.push(tok);
+      const parts = tok.split(/[.\-_#@]/);
+      if (parts.length > 1) parts.filter(Boolean).forEach(p => out.push(p));
+    }
+    return out;
+  }
+  class BM25 {
+    constructor(docs, k1 = 1.5, b = 0.75) {
+      this.k1 = k1; this.b = b;
+      this.tf = docs.map(d => d.reduce((m, t) => m.set(t, (m.get(t) || 0) + 1), new Map()));
+      this.len = docs.map(d => d.length);
+      this.avg = this.len.reduce((a, b) => a + b, 0) / Math.max(docs.length, 1);
+      const df = new Map(); docs.forEach(d => new Set(d).forEach(t => df.set(t, (df.get(t) || 0) + 1)));
+      const n = docs.length;
+      this.idf = new Map([...df].map(([t, f]) => [t, Math.log(1 + (n - f + 0.5) / (f + 0.5))]));
+    }
+    score(i, q) {
+      const tf = this.tf[i], norm = this.k1 * (1 - this.b + this.b * this.len[i] / this.avg);
+      let s = 0;
+      for (const t of q) if (tf.has(t)) s += this.idf.get(t) * tf.get(t) * (this.k1 + 1) / (tf.get(t) + norm);
+      return s;
+    }
+  }
+  class EvidenceIndex {
+    constructor(chunks) {
+      this.chunks = chunks;
+      this.embedder = new TfidfEmbedder().fit(chunks.map(c => c.text));
+      this.vectors = chunks.map(c => this.embedder.encode(c.text));
+      this.bm25 = new BM25(chunks.map(c => tokenize(c.text)));
+    }
+    vectorSearch(query, allowed, k) {    // exact cosine search over allowed chunk ids only (entitlement pre-filter)
+      const q = this.embedder.encode(query);
+      return allowed.map(i => [i, dot(q, this.vectors[i])]).filter(([, s]) => s >= SETTINGS.MIN_VECTOR_SCORE)
+        .sort((a, b) => b[1] - a[1]).slice(0, k);
+    }
+    keywordSearch(query, allowed, k) {
+      const q = tokenize(query);
+      return allowed.map(i => [i, this.bm25.score(i, q)]).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]).slice(0, k);
+    }
+  }
+
+  // ===================================================================== ingest.py
+  function ingest(SOURCES) {
+    const t0 = Date.now();
+    const records = loadAll(SOURCES);              // 1. load
+    const masked = maskRecords(records);           // 2. mask
+    const graph = buildGraph(records);             // 3. link
+    const chunks = records.flatMap(chunkRecord);   // 4. chunk
+    const index = new EvidenceIndex(chunks);       // 5. embed + index
+    const bySrc = {}; records.forEach(r => (bySrc[r.source_file] = (bySrc[r.source_file] || 0) + 1));
+    const report = { records: records.length, records_by_source: bySrc, masked_items: masked, deployments: graph.deployments.length,
+                     links: graph.links, chunks: chunks.length, embedder: "tfidf (in-browser)", vector_dim: index.embedder.dim,
+                     ms: Date.now() - t0 };
+    return { records, graph, index, report };
+  }
+
+  // ===================================================================== auth.py (demo login, not real security)
+  class User {
+    constructor(username, u) { Object.assign(this, { username, display_name: u.display_name, role: u.role, apps: u.apps }); }
+    canSee(app) { return this.apps.includes("*") || (app != null && this.apps.includes(app)); }
+    get allowedApps() { return this.apps.includes("*") ? [...SETTINGS.APPS] : [...this.apps]; }
+  }
+  const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  async function verifyPassword(password, stored) {
+    const [, iters, salt, digest] = stored.split("$");
+    const subtle = root.crypto && root.crypto.subtle;
+    const key = await subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+    const bits = await subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new Uint8Array(salt.match(/../g).map(h => parseInt(h, 16))),
+                                           iterations: parseInt(iters, 10) }, key, 256);
+    return hex(bits) === digest;
+  }
+  async function authenticate(USERS, username, password) {
+    const u = USERS[(username || "").trim()];
+    if (!u || !(await verifyPassword(password, u.password_hash))) return null;
+    return new User(username.trim(), u);
+  }
+  const getUser = (USERS, name) => new User(name, USERS[name]);
+
+  // ===================================================================== question.py
+  const MONTHS = {};
+  ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"]
+    .forEach((m, i) => { MONTHS[m] = i + 1; MONTHS[m.slice(0, 3)] = i + 1; });
+  const CONTROL_WORDS = {
+    PIPELINE: ["manual", "hotfix", "outside the pipeline", "bypass", "ssh", "not through the pipeline", "without a pipeline", "no pipeline"],
+    PEER_REVIEW: ["self-approv", "self approv", "approved their own", "peer review", "reviewer", "review"],
+    TESTS: ["test"],
+    SECURITY_SCAN: ["scan", "vulnerab", "cve", "overrid"],
+    CHANGE_TICKET: ["ticket", "change approval", "unapproved", "emergency", "late approv", "approved late", "cab"],
+    SOD: ["segregation", "sod", "own request", "duties"],
+  };
+  const INTENT_WORDS = {
+    completeness: ["complete", "completeness", "population", "reconcil", "every deployment", "all deployments have",
+                   "outside the pipeline", "without a pipeline", "no pipeline record", "bypass"],
+    config: ["branch protection", "protection setting", "required review", "required approv", "settings", "configuration", "config"],
+    exceptions: ["exception", "\\bfail(ed|s|ing)?\\b", "\\bbreak", "violat", "issue", "flag", "problem", "overrid", "self-approv",
+                 "self approv", "late", "missing", "without a ticket", "no ticket", "no change ticket", "segregation",
+                 "which deployments", "any deployment", "list deployments", "manual", "hotfix", "emergency", "pass or fail", "did any"],
+    evidence: ["evidence", "chain", "show me", "pack", "prove", "proof", "trace"],
+  };
+  const lastDay = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const pad = n => String(n).padStart(2, "0");
+  function periodOf(q) {
+    const y = (q.match(/\b(20\d\d)\b/) || [null, "2026"])[1];
+    const qm = q.match(/\bq([1-4])\b/);
+    if (qm) { const n = +qm[1], s = 3 * n - 2, e = 3 * n; return [`${y}-${pad(s)}-01`, `${y}-${pad(e)}-${pad(lastDay(+y, e))}`]; }
+    const found = (q.match(/\b[a-z]+\b/g) || []).filter(w => MONTHS[w] && w !== "may").map(w => MONTHS[w]);
+    if (found.length) { const a = Math.min(...found), b = Math.max(...found); return [`${y}-${pad(a)}-01`, `${y}-${pad(b)}-${pad(lastDay(+y, b))}`]; }
+    return null;
+  }
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  function parse(question) {
+    const q = question.toLowerCase();
+    const p = { text: question, apps: [], versions: [], tickets: [], runs: [], period: null, intent: "search", controls: [] };
+    for (const [app, words] of Object.entries(SETTINGS.APP_ALIASES))
+      if (words.some(w => new RegExp(`\\b${esc(w)}\\b`).test(q))) p.apps.push(app);
+    p.tickets = (q.match(/\bchg\d{5,}\b/g) || []).map(t => t.toUpperCase());
+    p.runs = (q.match(/\bpl-\d+\b/g) || []).map(t => t.toUpperCase());
+    p.versions = [...q.matchAll(/(?<![\w.])(\d+\.\d+(?:\.\d+)?)(?![\w.])/g)].map(m => m[1]);
+    p.period = periodOf(q);
+    p.controls = Object.keys(CONTROL_WORDS).filter(c => CONTROL_WORDS[c].some(w => new RegExp(w).test(q)));
+    const hits = Object.fromEntries(Object.entries(INTENT_WORDS).map(([i, ws]) => [i, ws.some(w => new RegExp(w).test(q))]));
+    if (hits.completeness) p.intent = "completeness";
+    else if (hits.config) p.intent = "config";
+    else if ((p.versions.length || p.tickets.length) && !hits.exceptions) p.intent = "evidence";
+    else if (hits.exceptions || p.controls.length) p.intent = "exceptions";
+    else if (p.apps.length || p.period) p.intent = "exceptions";
+    return p;
+  }
+
+  // ===================================================================== retrieve.py
+  const INTENT_KINDS = { config: ["branch_protection", "branch_protection_change"], completeness: ["deploy_log", "pipeline_run"],
+                         evidence: ["deploy_log", "pipeline_run", "change_ticket", "pull_request", "artifact"] };
+  function allowedChunkIds(index, user, appsFilter) {
+    const ids = [];
+    index.chunks.forEach((c, i) => { if (user.canSee(c.app) && (!appsFilter || appsFilter.includes(c.app))) ids.push(i); });
+    return ids;
+  }
+  function hybridSearch(index, q, user, topK = SETTINGS.TOP_K) {
+    const allowed = allowedChunkIds(index, user, q.apps.length ? q.apps : null);       // 1. entitlement filter
+    const vec = index.vectorSearch(q.text, allowed, SETTINGS.CANDIDATES);              // 2. vector search
+    const kw = index.keywordSearch(q.text, allowed, SETTINGS.CANDIDATES);              //    + keyword search
+    const fused = new Map();                                                           // 3. reciprocal rank fusion
+    vec.forEach(([i], r) => { const f = fused.get(i) || { score: 0, v: null, k: null }; f.score += 1 / (SETTINGS.RRF_K + r + 1); f.v = r + 1; fused.set(i, f); });
+    kw.forEach(([i], r) => { const f = fused.get(i) || { score: 0, v: null, k: null }; f.score += 1 / (SETTINGS.RRF_K + r + 1); f.k = r + 1; fused.set(i, f); });
+    const wanted = new Set([...q.versions, ...q.tickets, ...q.runs].map(x => x.toLowerCase()));
+    const qTok = new Set(tokenize(q.text));
+    const hits = [];
+    fused.forEach((f, i) => {                                                          // 4. rerank
+      const c = index.chunks[i], ctoks = new Set(tokenize(c.text)), why = [];
+      let score = f.score;
+      const idHits = [...wanted].filter(w => c.ids.includes(w) || ctoks.has(w)).sort();
+      if (idHits.length) { score += 0.05 * idHits.length; why.push("exact id/version match: " + idHits.join(", ")); }
+      if (q.apps.length && q.apps.includes(c.app)) { score += 0.005; why.push("same application"); }
+      if ((INTENT_KINDS[q.intent] || []).includes(c.kind)) { score += 0.01; why.push(`record type fits a ${q.intent} question`); }
+      score += 0.001 * [...qTok].filter(t => ctoks.has(t)).length;
+      hits.push({ chunk: c, score, vector_rank: f.v, keyword_rank: f.k, why });
+    });
+    return hits.sort((a, b) => b.score - a.score).slice(0, topK);
+  }
+
+  // ===================================================================== evidence.py
+  class EvidenceStore {
+    constructor(graph) { this.g = graph; }
+    record(id) { return this.g.byId.get(id) || null; }
+    recordsOfKind(kind, apps) { return [...this.g.byId.values()].filter(r => r.kind === kind && apps.includes(r.app)).sort((a, b) => a.timestamp.localeCompare(b.timestamp)); }
+    listDeployments(apps, period, versions, tickets) {
+      let rows = this.g.deployments.filter(d => apps.includes(d.app));
+      if (period) rows = rows.filter(r => period[0] <= r.deployed_at.slice(0, 10) && r.deployed_at.slice(0, 10) <= period[1]);
+      if (versions && versions.length) rows = rows.filter(r => versions.some(v => r.version === v || r.version.startsWith(v + ".")));
+      if (tickets && tickets.length) rows = rows.filter(r => tickets.includes(r.ticket_id));
+      return rows;
+    }
+    chain(depId) {
+      const dep = this.g.deployments.find(d => d.deploy_id === depId);
+      const chain = { deployment: dep, links: {} };
+      const add = (rel, id) => (chain.links[rel] = chain.links[rel] || []).push(this.record(id));
+      for (const e of this.g.edges.get(depId) || []) {
+        add(e.relation.replace("_by_version", ""), e.dst);
+        if (e.relation === "change_ticket_by_version") chain.ticket_linked_by_version_only = true;
+      }
+      for (const run of chain.links.pipeline_run || []) for (const e of this.g.edges.get(run.record_id) || []) add(e.relation, e.dst);
+      chain.branch_protection = this.protectionAt(dep.app, dep.deployed_at);
+      return chain;
+    }
+    protectionAt(app, when) {
+      const cur = this.record(`branch_protection:bank/${app}:current`);
+      if (!cur) return {};
+      const state = { ...cur.data };
+      const changes = this.recordsOfKind("branch_protection_change", [app]);
+      [...changes].sort((a, b) => b.timestamp.localeCompare(a.timestamp)).forEach(ch => { if (ch.timestamp > when) state[ch.data.setting] = ch.data.old; });
+      return { settings: state, source_record: cur.record_id, changes_before: changes.filter(c => c.timestamp <= when).map(c => c.record_id) };
+    }
+    configState(apps, period) {
+      return apps.map(app => {
+        let changes = this.recordsOfKind("branch_protection_change", [app]);
+        if (period) changes = changes.filter(c => period[0] <= c.timestamp.slice(0, 10) && c.timestamp.slice(0, 10) <= period[1]);
+        return { app, at_period_start: this.protectionAt(app, period ? period[0] + "T00:00:00Z" : "0000"), changes,
+                 current: this.record(`branch_protection:bank/${app}:current`) };
+      });
+    }
+    completeness(apps, period) {
+      const deps = this.listDeployments(apps, period);
+      const rows = deps.map(d => ({ ...d, has_pipeline_run: !!d.run_id && !!this.record(`pipeline:${d.run_id}`), has_ticket: !!d.ticket_id,
+                                    log_record: ((this.g.edges.get(d.deploy_id) || []).find(e => e.relation === "deploy_log") || {}).dst }));
+      const orphan = this.recordsOfKind("pipeline_run", apps).filter(run => run.data.stages.some(s => s.name === "deploy_prod" && s.status === "passed")
+        && !deps.some(d => d.run_id === run.data.run_id) && (!period || (period[0] <= run.timestamp.slice(0, 10) && run.timestamp.slice(0, 10) <= period[1])))
+        .map(r => r.record_id);
+      return { deployments: rows, orphan_pipeline_runs: orphan };
+    }
+  }
+
+  // ===================================================================== checks.py (the rules engine decides pass/fail)
+  const CONTROLS = {
+    PIPELINE: "Deployed only through the approved CI/CD pipeline", PEER_REVIEW: "Independent peer review before merge",
+    TESTS: "Automated tests passed", SECURITY_SCAN: "Security scans passed, none overridden",
+    CHANGE_TICKET: "Approved change ticket", SOD: "Segregation of duties",
+  };
+  const R = (control, status, reason, evidence = []) => ({ control, status, reason, evidence });
+  const one = (ch, rel) => (ch.links[rel] || [])[0] || null;
+  const ids = (...rs) => rs.filter(Boolean).map(r => r.record_id);
+  function checkPipeline(ch) {
+    const dep = ch.deployment, log = one(ch, "deploy_log"), run = one(ch, "pipeline_run"), art = one(ch, "artifact"), ev = ids(log, run, art);
+    if (dep.method !== "pipeline" || !run) return R("PIPELINE", "FAIL", `Deployed by ${dep.actor} using method '${dep.method}' with no pipeline run on record.`, ev);
+    if (!art) return R("PIPELINE", "FAIL", "Deployed artifact digest is not in the artifact repository.", ev);
+    if (art.data.built_by_run !== run.data.run_id) return R("PIPELINE", "FAIL", "Deployed artifact was built by a different pipeline run.", ev);
+    return R("PIPELINE", "PASS", `Pipeline run ${run.data.run_id} built and deployed artifact ${art.data.version} (digest matches the artifact repository).`, ev);
+  }
+  function checkPeerReview(ch) {
+    const pr = one(ch, "pull_request");
+    if (!pr) return R("PEER_REVIEW", "FAIL", "No pull request or review found for the deployed code.", ids(one(ch, "commit")));
+    const p = pr.data, appr = p.reviews.filter(r => r.state === "APPROVED"), ind = appr.filter(r => r.reviewer !== p.author);
+    if (ind.length < SETTINGS.MIN_INDEPENDENT_APPROVALS) {
+      const cfg = ch.branch_protection || {}, s = cfg.settings || {};
+      return R("PEER_REVIEW", "FAIL", `PR #${p.number} by ${p.author} was approved only by ${appr.map(r => r.reviewer).join(", ") || "nobody"} ` +
+        `(self-approval). Branch protection when this release shipped: required reviews ${py(s.required_approving_reviews)}, self-approval allowed ` +
+        `${py(s.allow_self_approval)}.`, [pr.record_id, ...(cfg.changes_before || []).slice(-2)]);
+    }
+    return R("PEER_REVIEW", "PASS", `PR #${p.number} by ${p.author} approved by ${ind.map(r => r.reviewer).join(", ")}.`, [pr.record_id]);
+  }
+  function checkTests(ch) {
+    const t = ch.links.tests || [];
+    if (!t.length) return R("TESTS", "FAIL", "No automated test results found for this deployment.");
+    const bad = t.filter(x => x.data.status !== "passed" || +x.data.failed > 0);
+    if (bad.length) return R("TESTS", "FAIL", `${bad.length} test run(s) failed.`, ids(...t));
+    const d = t[0].data;
+    return R("TESTS", "PASS", `${d.passed} of ${d.total} tests passed, 0 failed.`, ids(...t));
+  }
+  function checkScans(ch) {
+    const sc = ch.links.scan || [];
+    if (!sc.length) return R("SECURITY_SCAN", "FAIL", "No security scan results found for this deployment.");
+    const failed = sc.map(s => s.data).filter(s => s.status !== "passed" || SETTINGS.SCAN_BLOCKING_SEVERITIES.some(v => s.findings[v]));
+    if (failed.length) {
+      const f = failed[0], ov = f.override;
+      const how = ov ? `overridden by ${ov.by} at ${ov.at} ('${ov.reason}')` : "and the deployment went ahead anyway";
+      return R("SECURITY_SCAN", "FAIL", `${f.tool} scan ${f.scan_id} failed (${f.findings.critical} critical, ${f.findings.high} high) ${how}.`, ids(...sc));
+    }
+    return R("SECURITY_SCAN", "PASS", `${sc.length} scans passed with no critical or high findings.`, ids(...sc));
+  }
+  const hoursBetween = (a, b) => (Date.parse(b) - Date.parse(a)) / 3.6e6;
+  function checkTicket(ch) {
+    const dep = ch.deployment, tk = one(ch, "change_ticket");
+    if (!tk) return R("CHANGE_TICKET", "FAIL", "No change ticket found for this deployment.", ids(...(ch.links.deploy_log || [])));
+    const t = tk.data, ev = [tk.record_id], appr = t.approvals.filter(a => a.decision === "approved");
+    if (!appr.length) return R("CHANGE_TICKET", "FAIL", `Ticket ${t.ticket_id} was never approved.`, ev);
+    const first = appr.reduce((a, b) => (a.at <= b.at ? a : b));
+    const note = ch.ticket_linked_by_version_only ? " (linked by app and version only; the deploy did not quote the ticket)" : "";
+    if (t.type === "emergency") {
+      const h = hoursBetween(dep.deployed_at, first.at);
+      if (h > SETTINGS.EMERGENCY_RETRO_APPROVAL_HOURS)
+        return R("CHANGE_TICKET", "FAIL", `Emergency ticket ${t.ticket_id} approved ${h.toFixed(0)} hours after deployment (policy: within ${SETTINGS.EMERGENCY_RETRO_APPROVAL_HOURS} hours).${note}`, ev);
+      return R("CHANGE_TICKET", "PASS", `Emergency ticket ${t.ticket_id} approved within policy (${h.toFixed(0)}h).${note}`, ev);
+    }
+    if (first.at > dep.deployed_at) return R("CHANGE_TICKET", "FAIL", `Ticket ${t.ticket_id} approved after deployment (${first.at}).${note}`, ev);
+    return R("CHANGE_TICKET", "PASS", `Ticket ${t.ticket_id} approved by ${first.approver} at ${first.at}, before deployment.${note}`, ev);
+  }
+  function checkSod(ch) {
+    const tk = one(ch, "change_ticket"), commit = one(ch, "commit");
+    if (!tk) return R("SOD", "FAIL", "Cannot confirm segregation of duties: no change ticket.");
+    const t = tk.data, ev = ids(tk, commit), author = commit ? commit.data.author : null;
+    for (const a of t.approvals) {
+      if (a.approver === t.requested_by) return R("SOD", "FAIL", `Ticket ${t.ticket_id} was approved by its own requester (${a.approver}).`, ev);
+      if (author && a.approver === author) return R("SOD", "FAIL", `Ticket approved by the code author (${author}).`, ev);
+    }
+    return R("SOD", "PASS", `Requester ${t.requested_by}, approver ${t.approvals.map(a => a.approver).join(", ")} and code author ${author} are different people.`, ev);
+  }
+  function runChecks(ch) {
+    const results = [checkPipeline, checkPeerReview, checkTests, checkScans, checkTicket, checkSod].map(c => c(ch));
+    const logIds = (ch.links.deploy_log || []).map(r => r.record_id);
+    results.forEach(r => { if (!r.evidence.length) r.evidence = logIds; r.control_name = CONTROLS[r.control]; });
+    const d = ch.deployment;
+    return { deploy_id: d.deploy_id, app: d.app, version: d.version, deployed_at: d.deployed_at,
+             overall: results.every(r => r.status === "PASS") ? "PASS" : "FAIL", results };
+  }
+
+  // ===================================================================== answer.py (template writer; every statement cited)
+  const ICON = { PASS: "✅", FAIL: "❌" };
+  class Citations {
+    constructor(store) { this.store = store; this.order = []; this.num = new Map(); }
+    cite(...rids) {
+      const out = [];
+      for (const r of rids) { if (!r) continue; if (!this.num.has(r)) { this.num.set(r, this.order.length + 1); this.order.push(r); } out.push(`[${this.num.get(r)}]`); }
+      return [...new Set(out)].join("");
+    }
+    sources() { return this.order.map(rid => { const r = this.store.record(rid) || {}; return { n: this.num.get(rid), record_id: rid, source_file: r.source_file, timestamp: r.timestamp, text: r.text || "" }; }); }
+  }
+  const scope = (q, user) => (q.apps.length ? q.apps : user.allowedApps).join(", ") + (q.period ? ` between ${q.period[0]} and ${q.period[1]}` : "");
+  function templateAnswer(q, user, ctx, cites) {
+    const L = [];
+    if (ctx.denied_apps.length) L.push(`You don't have access to evidence for ${ctx.denied_apps.join(", ")}, so it is not included.`);
+    if (q.intent === "evidence") {
+      if (!ctx.verdicts.length) L.push("Not found: no production deployment in your access matches that release or ticket.");
+      for (const v of ctx.verdicts) {
+        const log = ((ctx.chains[v.deploy_id].links.deploy_log || [])[0] || {}).record_id;
+        L.push(`**${v.app} ${v.version}** was deployed to production at ${v.deployed_at} ${cites.cite(log)}. Overall result: **${v.overall}**.`);
+        v.results.forEach(r => L.push(`- ${ICON[r.status]} ${r.control_name}: ${r.reason} ${cites.cite(...r.evidence)}`));
+      }
+    } else if (q.intent === "exceptions") {
+      const focus = ctx.focus_controls || [], label = focus.length ? ` for ${focus.join(", ")}` : "";
+      L.push(`I checked ${ctx.verdicts.length} production deployments (${scope(q, user)}). ${ctx.failing.length} failed at least one control${label}.`);
+      for (const v of ctx.failing) {
+        const bad = v.results.filter(r => r.status === "FAIL" && (!focus.length || focus.includes(r.control)));
+        L.push(`- **${v.app} ${v.version}** (${v.deployed_at.slice(0, 10)}): ` + bad.map(r => `${r.control_name}: ${r.reason} ${cites.cite(...r.evidence)}`).join("; "));
+      }
+      if (!ctx.failing.length) L.push("No exceptions found in that scope.");
+    } else if (q.intent === "completeness") {
+      const comp = ctx.completeness, rows = comp.deployments, noRun = rows.filter(r => !r.has_pipeline_run), noTkt = rows.filter(r => !r.has_ticket);
+      L.push(`The production deploy log has ${rows.length} deployments (${scope(q, user)}). ${rows.length - noRun.length} match a pipeline run and ${rows.length - noTkt.length} match a change ticket.`);
+      noRun.forEach(r => L.push(`- ❌ No pipeline record: ${r.app} ${r.version} deployed by ${r.actor} (method ${r.method}) at ${r.deployed_at} ${cites.cite(r.log_record)}`));
+      noTkt.forEach(r => L.push(`- ❌ No change ticket: ${r.app} ${r.version} at ${r.deployed_at} ${cites.cite(r.log_record)}`));
+      L.push(comp.orphan_pipeline_runs.length ? "- Pipeline runs that deployed to production with no deploy log entry: " + comp.orphan_pipeline_runs.map(x => cites.cite(x)).join(" ")
+                                            : "- Every pipeline run that deployed to production has a matching deploy log entry.");
+    } else if (q.intent === "config") {
+      for (const c of ctx.config) {
+        const st = c.at_period_start.settings || {};
+        L.push(`**${c.app}** (${st.repository}, branch main) at the start of the period: required approving reviews ${py(st.required_approving_reviews)}, ` +
+               `self-approval allowed ${py(st.allow_self_approval)}, required checks ${(st.required_status_checks || []).join(", ")} ${cites.cite(c.current && c.current.record_id)}.`);
+        if (!c.changes.length) L.push("- No changes to these settings in the period.");
+        for (const ch of c.changes) {
+          const d = ch.data;
+          const weak = (d.setting === "required_approving_reviews" && d.new < d.old) || (d.setting === "allow_self_approval" && d.new === true);
+          L.push(`- ${weak ? "⚠️ weakened" : "changed"}: ${d.setting} ${py(d.old)} → ${py(d.new)} by ${d.changed_by} at ${d.changed_at} ('${d.reason}') ${cites.cite(ch.record_id)}`);
+        }
+      }
+    }
+    if (q.intent === "search") {
+      if (!ctx.hits.length) L.push("Not found in the records you can access. I won't guess.");
+      else { L.push("These records match your question best:"); ctx.hits.slice(0, 5).forEach(h => L.push(`- ${h.chunk.text.slice(0, 320)} ${cites.cite(h.chunk.record_id)}`)); }
+    }
+    return L.join("\n");
+  }
+
+  // ===================================================================== query.py
+  function answerQuestion(question, user, kb) {
+    const store = kb.store || (kb.store = new EvidenceStore(kb.graph));
+    const q = parse(question);                                                  // 1. understand
+    const denied = q.apps.filter(a => !user.canSee(a));                         // 2. entitlements
+    q.apps = q.apps.filter(a => user.canSee(a));
+    if (denied.length && !q.apps.length) q.apps = ["__none__"];
+    const scopeApps = (q.apps.length ? q.apps : user.allowedApps).filter(a => SETTINGS.APPS.includes(a));
+    const hits = hybridSearch(kb.index, q, user);                               // 3. hybrid search
+    const ctx = { hits, verdicts: [], chains: {}, failing: [], denied_apps: denied };
+    if (q.intent === "evidence" || q.intent === "exceptions") {                 // 4 + 5. chain + checks
+      for (const d of store.listDeployments(scopeApps, q.period, q.versions, q.tickets)) {
+        const ch = store.chain(d.deploy_id);
+        ctx.chains[d.deploy_id] = ch;
+        ctx.verdicts.push(runChecks(ch));
+      }
+      ctx.focus_controls = q.controls;
+      ctx.failing = ctx.verdicts.filter(v => v.results.some(r => r.status === "FAIL" && (!q.controls.length || q.controls.includes(r.control))));
+    } else if (q.intent === "completeness") ctx.completeness = store.completeness(scopeApps, q.period);
+    else if (q.intent === "config") ctx.config = store.configState(scopeApps, q.period);
+    const cites = new Citations(store);                                         // 6. cited answer
+    const answer = templateAnswer(q, user, ctx, cites);
+    hits.slice(0, 5).forEach(h => cites.cite(h.chunk.record_id));
+    const inText = new Set([...answer.matchAll(/\[(\d+)\]/g)].map(m => +m[1]));
+    const sources = cites.sources().map(s => ({ ...s, cited: inText.has(s.n) }));
+    return { question, user: user.username, intent: q.intent, parsed: q, answer, writer: "template", sources,
+             verdicts: ctx.verdicts, chains: ctx.chains,
+             hits: hits.map(h => ({ record_id: h.chunk.record_id, score: +h.score.toFixed(4), vector_rank: h.vector_rank, keyword_rank: h.keyword_rank, why: h.why, text: h.chunk.text })) };
+  }
+
+  root.RAG = { SETTINGS, CONTROLS, ingest, authenticate, getUser, User, parse, hybridSearch, EvidenceStore, runChecks, answerQuestion,
+               maskText, tokenize, allowedChunkIds };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>/* app_ui.js — the browser version's screens (mirrors app.py): login, ask, dashboard, ingest report, source files. */
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const DEMO_PASSWORDS = { auditor: "Audit#2026", release_mgr: "Release#2026", core_lead: "Core#2026" }; // fallback if WebCrypto is blocked
+  const SAMPLES = [
+    "Show the evidence chain for payments-api release 4.3.0",
+    "Which production deployments in Q3 2026 failed a control?",
+    "Were any failed security scans overridden?",
+    "Is the deployment population complete? List any deploys with no pipeline record",
+    "Which emergency changes were approved late?",
+    "Who approved change CHG0010110?",
+    "What branch protection settings applied to payments-api in August 2026?",
+    "evidence for release 4.2 of the payments app",
+    "What happened with the overnight batch failure incident?",
+  ];
+  const ORDER = ["deploy_log", "pipeline_run", "artifact", "commit", "pull_request", "tests", "scan", "change_ticket"];
+  let kb = null, user = null;
+  const auditLog = [];
+
+  // tiny markdown: **bold**, "- " bullets, [n] citations; everything escaped first
+  function md(text) {
+    const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/((?:\[\d+\])+)/g, '<span class="cite">$1</span>');
+    let html = "", inList = false;
+    for (const line of text.split("\n")) {
+      if (line.startsWith("- ")) { if (!inList) { html += "<ul>"; inList = true; } html += `<li>${inline(line.slice(2))}</li>`; }
+      else { if (inList) { html += "</ul>"; inList = false; } if (line.trim()) html += `<p>${inline(line)}</p>`; }
+    }
+    return html + (inList ? "</ul>" : "");
+  }
+
+  function matrix(verdicts) {
+    const ctrls = Object.keys(RAG.CONTROLS);
+    return `<div class="scroll"><table><thead><tr><th class="name">Deployment</th><th>Deployed</th><th>Overall</th>${ctrls.map(c => `<th title="${esc(RAG.CONTROLS[c])}">${esc(c)}</th>`).join("")}</tr></thead><tbody>` +
+      verdicts.map(v => `<tr><td class="name"><b>${esc(v.app)} ${esc(v.version)}</b></td><td>${esc(v.deployed_at.slice(0, 16).replace("T", " "))}</td><td class="${v.overall}">${v.overall}</td>` +
+        v.results.map(r => `<td class="${r.status}" title="${esc(r.reason)}">${r.status === "PASS" ? "✅" : "❌"}</td>`).join("") + "</tr>").join("") +
+      `</tbody></table></div><p class="note">${Object.entries(RAG.CONTROLS).map(([k, v]) => `${esc(k)} = ${esc(v)}`).join(" · ")}</p>`;
+  }
+
+  function showResult(r) {
+    let h = `<p class="meta">Intent <b>${esc(r.intent)}</b> · written by <b>${esc(r.writer)}</b> (no LLM in the browser version)</p><div class="answer">${md(r.answer)}</div>`;
+    if (r.verdicts.length) {
+      h += `<h2>Control results</h2>${matrix(r.verdicts)}<h2>Evidence chains</h2>`;
+      for (const v of r.verdicts) {
+        const ch = r.chains[v.deploy_id];
+        const items = ORDER.map(rel => (ch.links[rel] || []).length
+          ? ch.links[rel].map(x => `<li><span class="rel">${esc(rel)}</span><code>${esc(x.source_file)}</code> › <code>${esc(x.record_id)}</code> › ${esc(x.timestamp)}<br><span class="note">${esc(x.text.slice(0, 300))}</span></li>`).join("")
+          : `<li><span class="rel">${esc(rel)}</span><span class="FAIL">not found</span></li>`).join("");
+        const bp = (ch.branch_protection || {}).settings || {};
+        h += `<details><summary><span class="${v.overall}">${v.overall === "PASS" ? "✅" : "❌"}</span> ${esc(v.app)} ${esc(v.version)} · ${esc(v.deployed_at)}</summary>
+          <ul class="chain">${items}<li><span class="rel">branch protection</span>required reviews ${esc(bp.required_approving_reviews)}, self-approval ${esc(bp.allow_self_approval)} at deploy time</li></ul>
+          <button class="ghost" data-pack="${esc(v.deploy_id)}">Copy evidence pack (JSON)</button> <button class="ghost" data-review="${esc(v.deploy_id)}">Confirm I reviewed this pack</button> <span class="note" data-msg="${esc(v.deploy_id)}"></span></details>`;
+      }
+    }
+    h += `<h2>Sources</h2><ol class="chain" style="list-style:none">` + r.sources.map(s => `<li><span class="cite">[${s.n}]</span> <code>${esc(s.source_file)}</code> › <code>${esc(s.record_id)}</code> › ${esc(s.timestamp)}${s.cited ? "" : ' <span class="note">· retrieved by search, not cited</span>'}<br><span class="note">${esc(s.text.slice(0, 400))}</span></li>`).join("") + "</ol>";
+    h += `<details><summary>How retrieval ranked records (hybrid search + rerank)</summary><div class="scroll"><table><thead><tr><th class="name">Record</th><th>Score</th><th>Vector rank</th><th>Keyword rank</th><th>Rerank boosts</th></tr></thead><tbody>` +
+      r.hits.map(x => `<tr><td class="name"><code>${esc(x.record_id)}</code></td><td>${x.score}</td><td>${x.vector_rank ?? "–"}</td><td>${x.keyword_rank ?? "–"}</td><td>${esc(x.why.join("; ") || "–")}</td></tr>`).join("") + "</tbody></table></div></details>";
+    $("result").innerHTML = h;
+    $("result").onclick = e => {
+      const pack = e.target.dataset.pack, rev = e.target.dataset.review;
+      if (pack) {
+        const v = r.verdicts.find(x => x.deploy_id === pack), ch = r.chains[pack];
+        const json = JSON.stringify({ deployment: ch.deployment, control_results: v.results,
+          evidence: Object.fromEntries(Object.entries(ch.links).map(([k, rs]) => [k, rs.map(x => ({ record_id: x.record_id, source_file: x.source_file, timestamp: x.timestamp, data: x.data }))])),
+          branch_protection_at_deploy: ch.branch_protection, generated_for: user.username, question: r.question }, null, 2);
+        const msg = document.querySelector(`[data-msg="${CSS.escape(pack)}"]`);
+        navigator.clipboard.writeText(json).then(() => (msg.textContent = "Copied."), () => (msg.textContent = "Your browser blocked copying here."));
+      }
+      if (rev) {
+        auditLog.push({ at: new Date().toISOString(), event: "pack_reviewed", user: user.username, deploy_id: rev });
+        document.querySelector(`[data-msg="${CSS.escape(rev)}"]`).textContent = "Review recorded in this session's audit log.";
+      }
+    };
+  }
+
+  function ask(q) {
+    if (!q.trim()) return;
+    $("q").value = q;
+    const r = RAG.answerQuestion(q, user, kb);
+    auditLog.push({ at: new Date().toISOString(), event: "query", user: user.username, question: q, intent: r.intent, records: r.sources.map(s => s.record_id) });
+    showResult(r);
+  }
+
+  function dashboard() {
+    const store = kb.store || (kb.store = new RAG.EvidenceStore(kb.graph));
+    const v = store.listDeployments(user.allowedApps).map(d => RAG.runChecks(store.chain(d.deploy_id)));
+    const fails = v.filter(x => x.overall === "FAIL").length;
+    $("tab-dash").innerHTML = `<h2>Exceptions dashboard</h2><div class="kpis"><div><b>${v.length}</b>deployments in your scope</div><div class="warn"><b>${fails}</b>with exceptions</div><div><b>100%</b>checked against every control</div></div>${matrix(v)}`;
+  }
+
+  function ingestTab() {
+    const rp = kb.report;
+    $("tab-ingest").innerHTML = `<h2>Ingest report</h2><p>Built in your browser in ${rp.ms} ms. <button class="ghost" id="reingest">Run ingest again</button></p>
+      <ol class="flow"><li><b>01</b><span>Loaded <b>${rp.records}</b> records from ${Object.keys(rp.records_by_source).length} source files</span></li>
+      <li><b>02</b><span>Masked ${Object.entries(rp.masked_items).map(([k, n]) => `${n} ${esc(k)}`).join(", ")}</span></li>
+      <li><b>03</b><span>Linked <b>${rp.deployments}</b> deployments with <b>${rp.links}</b> evidence links (commit, run, ticket, version)</span></li>
+      <li><b>04</b><span>Split into <b>${rp.chunks}</b> chunks; embedded with TF-IDF (${rp.vector_dim} terms); BM25 keyword index built</span></li></ol>
+      <table><thead><tr><th>Source file</th><th>Records</th></tr></thead><tbody>${Object.entries(rp.records_by_source).map(([f, n]) => `<tr><td><code>${esc(f)}</code></td><td>${n}</td></tr>`).join("")}</tbody></table>
+      ${user.role === "auditor" ? `<h3>Audit log (this session)</h3><pre>${esc(auditLog.map(e => JSON.stringify(e)).join("\n") || "No events yet.")}</pre>` : ""}`;
+    $("reingest").onclick = () => { kb = RAG.ingest(SOURCES); ingestTab(); };
+  }
+
+  function filesTab() {
+    const names = Object.keys(SOURCES).sort();
+    $("tab-files").innerHTML = `<h2>Source files</h2><p class="note">Raw, as fetched from each system. Secrets are masked in the index, not here.</p>
+      <div class="chips">${names.map(n => `<button data-f="${esc(n)}">${esc(n)}</button>`).join("")}</div><pre id="fileView"></pre>`;
+    const show = n => ($("fileView").textContent = SOURCES[n]);
+    $("tab-files").querySelectorAll("[data-f]").forEach(b => (b.onclick = () => show(b.dataset.f)));
+    show(names[0]);
+  }
+
+  function enterApp(u) {
+    user = u;
+    kb = RAG.ingest(SOURCES);               // the ingest step runs here, in the browser
+    auditLog.push({ at: new Date().toISOString(), event: "login", user: u.username });
+    $("loginView").hidden = true; $("appView").hidden = false; $("who").hidden = false;
+    $("whoName").textContent = `${u.display_name} · sees ${u.allowedApps.join(", ")}`;
+    const tabs = [["ask", "Ask"], ["dash", "Exceptions dashboard"], ["ingest", "Ingest"]].concat(u.role === "auditor" ? [["files", "Source files"]] : []);
+    $("tabs").innerHTML = tabs.map(([id, l], i) => `<button role="tab" data-tab="${id}" aria-selected="${i === 0}">${l}</button>`).join("");
+    $("tabs").onclick = e => {
+      const id = e.target.dataset.tab; if (!id) return;
+      $("tabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === id));
+      ["ask", "dash", "ingest", "files"].forEach(t => ($("tab-" + t).hidden = t !== id));
+      if (id === "dash") dashboard(); if (id === "ingest") ingestTab(); if (id === "files") filesTab();
+    };
+    $("chips").innerHTML = SAMPLES.map(s => `<button data-q="${esc(s)}">${esc(s)}</button>`).join("");
+    $("chips").onclick = e => e.target.dataset.q && ask(e.target.dataset.q);
+    $("result").innerHTML = `<p class="note">Pick a sample question or type your own.</p>`;
+    if ($("q").value) ask($("q").value);
+  }
+
+  $("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const un = $("user").value.trim(), pw = $("pw").value;
+    $("loginErr").textContent = ""; $("signin").disabled = true;
+    let u = null;
+    try { u = await RAG.authenticate(USERS, un, pw); }
+    catch { u = USERS[un] && DEMO_PASSWORDS[un] === pw ? RAG.getUser(USERS, un) : null; }
+    $("signin").disabled = false;
+    if (!u) { $("loginErr").textContent = "Wrong username or password."; return; }
+    $("loginErr").textContent = ""; $("pw").value = "";
+    enterApp(u);
+  });
+  $("askForm").addEventListener("submit", e => { e.preventDefault(); ask($("q").value); });
+  $("logout").onclick = () => { user = null; $("appView").hidden = true; $("who").hidden = true; $("loginView").hidden = false; $("result").innerHTML = ""; $("q").value = ""; };
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

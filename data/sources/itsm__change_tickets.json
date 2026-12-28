@@ -1,0 +1,287 @@
+[
+  {
+    "ticket_id": "CHG0010101",
+    "type": "standard",
+    "application": "payments-api",
+    "release_version": "4.2.0",
+    "summary": "Deploy payments-api 4.2.0 to production",
+    "requested_by": "dan.okafor",
+    "requested_at": "2026-07-07T09:02:11Z",
+    "approvals": [
+      {
+        "approver": "henry.adams",
+        "role": "CAB",
+        "decision": "approved",
+        "at": "2026-07-07T12:02:11Z"
+      }
+    ],
+    "planned_start": "2026-07-08T13:32:11Z",
+    "planned_end": "2026-07-08T16:02:11Z",
+    "status": "closed",
+    "implemented_at": "2026-07-08T14:02:11Z",
+    "comments": [
+      {
+        "by": "dan.okafor",
+        "at": "2026-07-07T10:02:11Z",
+        "text": "Requesting approval to deploy payments-api 4.2.0. Rollback: redeploy previous version."
+      }
+    ]
+  },
+  {
+    "ticket_id": "CHG0010102",
+    "type": "standard",
+    "application": "core-ledger",
+    "release_version": "7.0.0",
+    "summary": "Deploy core-ledger 7.0.0 to production",
+    "requested_by": "maria.lopez",
+    "requested_at": "2026-07-14T08:40:05Z",
+    "approvals": [
+      {
+        "approver": "henry.adams",
+        "role": "CAB",
+        "decision": "approved",
+        "at": "2026-07-14T11:40:05Z"
+      }
+    ],
+    "planned_start": "2026-07-15T13:10:05Z",
+    "planned_end": "2026-07-15T15:40:05Z",
+    "status": "closed",
+    "implemented_at": "2026-07-15T13:40:05Z",
+    "comments": [
+      {
+        "by": "maria.lopez",
+        "at": "2026-07-14T09:40:05Z",
+        "text": "Requesting approval to deploy core-ledger 7.0.0. Rollback: redeploy previous version."
+      }
+    ]
+  },
+  {
+    "ticket_id": "CHG0010103",
+    "type": "standard",
+    "application": "mobile-banking",
+    "release_version": "2.8.0",
+    "summary": "Deploy mobile-banking 2.8.0 to production",
+    "requested_by": "dan.okafor",
+    "requested_at": "2026-07-21T10:12:44Z",
+    "approvals": [
+      {
+        "approver": "henry.adams",
+        "role": "CAB",
+        "decision": "approved",
+        "at": "2026-07-21T13:12:44Z"
+      }
+    ],
+    "planned_start": "2026-07-22T14:42:44Z",
+    "planned_end": "2026-07-22T17:12:44Z",
+    "status": "closed",
+    "implemented_at": "2026-07-22T15:12:44Z",
+    "comments": [
+      {
+        "by": "dan.okafor",
+        "at": "2026-07-21T11:12:44Z",
+        "text": "Requesting approval to deploy mobile-banking 2.8.0. Rollback: redeploy previous version."
+      }
+    ]
+  },
+  {
+    "ticket_id": "CHG0010104",
+    "type": "standard",
+    "application": "payments-api",
+    "release_version": "4.2.1",
+    "summary": "Deploy payments-api 4.2.1 to production",
+    "requested_by": "dan.okafor",
+    "requested_at": "2026-08-04T09:20:31Z",
+    "approvals": [
+      {
+        "approver": "henry.adams",
+        "role": "CAB",
+        "decision": "approved",
+        "at": "2026-08-04T12:20:31Z"
+      }
+    ],
+    "planned_start": "2026-08-05T13:50:31Z",
+    "planned_end": "2026-08-05T16:20:31Z",
+    "status": "closed",
+    "implemented_at": "2026-08-05T14:20:31Z",
+    "comments": [
+      {
+        "by": "dan.okafor",
+        "at": "2026-08-04T10:20:31Z",
+        "text": "Requesting approval to deploy payments-api 4.2.1. Rollback: redeploy previous version."
+      }
+    ]
+  },
+  {
+    "ticket_id": "CHG0010105",
+    "type": "standard",
+    "application": "payments-api",
+    "release_version": "4.3.0",
+    "summary": "Deploy payments-api 4.3.0 to production",
+    "requested_by": "dan.okafor",
+    "requested_at": "2026-08-14T11:05:09Z",
+    "approvals": [
+      {
+        "approver": "henry.adams",
+        "role": "CAB",
+        "decision": "approved",
+        "at": "2026-08-14T14:05:09Z"
+      }
+    ],
+    "planned_start": "2026-08-15T15:35:09Z",
+    "planned_end": "2026-08-15T18:05:09Z",
+    "status": "closed",
+    "implemented_at": "2026-08-15T16:05:09Z",
+    "comments": [
+      {
+        "by": "dan.okafor",
+        "at": "2026-08-14T12:05:09Z",
+        "text": "Requesting approval to deploy payments-api 4.3.0. Rollback: redeploy previous version."
+      }
+    ]
+  },
+  {
+    "ticket_id": "CHG0010107",
+    "type": "standard",
+    "application": "core-ledger",
+    "release_version": "7.1.0",
+    "summary": "Deploy core-ledger 7.1.0 to production",
+    "requested_by": "maria.lopez",
+    "requested_at": "2026-08-26T09:31:18Z",
+    "approvals": [
+      {
+        "approver": "henry.adams",
+        "role": "CAB",
+        "decision": "approved",
+        "at": "2026-08-26T12:31:18Z"
+      }
+    ],
+    "planned_start": "2026-08-27T14:01:18Z",
+    "planned_end": "2026-08-27T16:31:18Z",
+    "status": "closed",
+    "implemented_at": "2026-08-27T14:31:18Z",
+    "comments": [
+      {
+        "by": "maria.lopez",
+        "at": "2026-08-26T10:31:18Z",
+        "text": "Requesting approval to deploy core-ledger 7.1.0. Rollback: redeploy previous version."
+      }
+    ]
+  },
+  {
+    "ticket_id": "CHG0010109",
+    "type": "emergency",
+    "application": "payments-api",
+    "release_version": "4.3.1",
+    "summary": "Deploy payments-api 4.3.1 to production",
+    "requested_by": "dan.okafor",
+    "requested_at": "2026-09-02T17:10:02Z",
+    "approvals": [
+      {
+        "approver": "henry.adams",
+        "role": "CAB",
+        "decision": "approved",
+        "at": "2026-09-10T23:10:02Z"
+      }
+    ],
+    "planned_start": "2026-09-03T21:40:02Z",
+    "planned_end": "2026-09-04T00:10:02Z",
+    "status": "closed",
+    "implemented_at": "2026-09-03T22:10:02Z",
+    "comments": [
+      {
+        "by": "dan.okafor",
+        "at": "2026-09-02T18:10:02Z",
+        "text": "Requesting approval to deploy payments-api 4.3.1. Rollback: redeploy previous version."
+      },
+      {
+        "by": "dan.okafor",
+        "at": "2026-09-03T21:40:02Z",
+        "text": "Emergency: payment timeouts in production, INC0042551. Deploying fix now, retro CAB approval to follow. Affected test acct 4111111111111111."
+      }
+    ]
+  },
+  {
+    "ticket_id": "CHG0010110",
+    "type": "standard",
+    "application": "mobile-banking",
+    "release_version": "2.9.0",
+    "summary": "Deploy mobile-banking 2.9.0 to production",
+    "requested_by": "dan.okafor",
+    "requested_at": "2026-09-09T10:03:26Z",
+    "approvals": [
+      {
+        "approver": "dan.okafor",
+        "role": "CAB",
+        "decision": "approved",
+        "at": "2026-09-09T13:03:26Z"
+      }
+    ],
+    "planned_start": "2026-09-10T14:33:26Z",
+    "planned_end": "2026-09-10T17:03:26Z",
+    "status": "closed",
+    "implemented_at": "2026-09-10T15:03:26Z",
+    "comments": [
+      {
+        "by": "dan.okafor",
+        "at": "2026-09-09T11:03:26Z",
+        "text": "Requesting approval to deploy mobile-banking 2.9.0. Rollback: redeploy previous version."
+      }
+    ]
+  },
+  {
+    "ticket_id": "CHG0010111",
+    "type": "standard",
+    "application": "core-ledger",
+    "release_version": "7.2.0",
+    "summary": "Deploy core-ledger 7.2.0 to production",
+    "requested_by": "maria.lopez",
+    "requested_at": "2026-09-16T08:55:40Z",
+    "approvals": [
+      {
+        "approver": "henry.adams",
+        "role": "CAB",
+        "decision": "approved",
+        "at": "2026-09-16T11:55:40Z"
+      }
+    ],
+    "planned_start": "2026-09-17T13:25:40Z",
+    "planned_end": "2026-09-17T15:55:40Z",
+    "status": "closed",
+    "implemented_at": "2026-09-17T13:55:40Z",
+    "comments": [
+      {
+        "by": "maria.lopez",
+        "at": "2026-09-16T09:55:40Z",
+        "text": "Requesting approval to deploy core-ledger 7.2.0. Rollback: redeploy previous version."
+      }
+    ]
+  },
+  {
+    "ticket_id": "CHG0010112",
+    "type": "standard",
+    "application": "payments-api",
+    "release_version": "4.4.0",
+    "summary": "Deploy payments-api 4.4.0 to production",
+    "requested_by": "dan.okafor",
+    "requested_at": "2026-09-23T09:44:13Z",
+    "approvals": [
+      {
+        "approver": "henry.adams",
+        "role": "CAB",
+        "decision": "approved",
+        "at": "2026-09-23T12:44:13Z"
+      }
+    ],
+    "planned_start": "2026-09-24T14:14:13Z",
+    "planned_end": "2026-09-24T16:44:13Z",
+    "status": "closed",
+    "implemented_at": "2026-09-24T14:44:13Z",
+    "comments": [
+      {
+        "by": "dan.okafor",
+        "at": "2026-09-23T10:44:13Z",
+        "text": "Requesting approval to deploy payments-api 4.4.0. Rollback: redeploy previous version."
+      }
+    ]
+  }
+]

@@ -1,0 +1,461 @@
+[
+  {
+    "run_id": "PL-1101",
+    "pipeline": "payments-api-release",
+    "repository": "bank/payments-api",
+    "commit_sha": "47342c9b197b8470479de44d72f9000ad241bf02",
+    "triggered_by": "svc-cicd",
+    "trigger": "merge to main",
+    "started_at": "2026-07-08T13:14:11Z",
+    "finished_at": "2026-07-08T14:04:11Z",
+    "status": "success",
+    "artifact_version": "4.2.0",
+    "stages": [
+      {
+        "name": "build",
+        "status": "passed"
+      },
+      {
+        "name": "unit_and_integration_tests",
+        "status": "passed"
+      },
+      {
+        "name": "security_scan",
+        "status": "passed"
+      },
+      {
+        "name": "change_ticket_gate",
+        "status": "passed"
+      },
+      {
+        "name": "publish_artifact",
+        "status": "passed"
+      },
+      {
+        "name": "deploy_prod",
+        "status": "passed"
+      }
+    ],
+    "overrides": []
+  },
+  {
+    "run_id": "PL-1102",
+    "pipeline": "core-ledger-release",
+    "repository": "bank/core-ledger",
+    "commit_sha": "f06fc2f11e444eee1052c61dbbfbf6998444e1d9",
+    "triggered_by": "svc-cicd",
+    "trigger": "merge to main",
+    "started_at": "2026-07-15T12:52:05Z",
+    "finished_at": "2026-07-15T13:42:05Z",
+    "status": "success",
+    "artifact_version": "7.0.0",
+    "stages": [
+      {
+        "name": "build",
+        "status": "passed"
+      },
+      {
+        "name": "unit_and_integration_tests",
+        "status": "passed"
+      },
+      {
+        "name": "security_scan",
+        "status": "passed"
+      },
+      {
+        "name": "change_ticket_gate",
+        "status": "passed"
+      },
+      {
+        "name": "publish_artifact",
+        "status": "passed"
+      },
+      {
+        "name": "deploy_prod",
+        "status": "passed"
+      }
+    ],
+    "overrides": []
+  },
+  {
+    "run_id": "PL-1103",
+    "pipeline": "mobile-banking-release",
+    "repository": "bank/mobile-banking",
+    "commit_sha": "559a9ab58a64ed9a7e8290d6c128c7727959870f",
+    "triggered_by": "svc-cicd",
+    "trigger": "merge to main",
+    "started_at": "2026-07-22T14:24:44Z",
+    "finished_at": "2026-07-22T15:14:44Z",
+    "status": "success",
+    "artifact_version": "2.8.0",
+    "stages": [
+      {
+        "name": "build",
+        "status": "passed"
+      },
+      {
+        "name": "unit_and_integration_tests",
+        "status": "passed"
+      },
+      {
+        "name": "security_scan",
+        "status": "passed"
+      },
+      {
+        "name": "change_ticket_gate",
+        "status": "passed"
+      },
+      {
+        "name": "publish_artifact",
+        "status": "passed"
+      },
+      {
+        "name": "deploy_prod",
+        "status": "passed"
+      }
+    ],
+    "overrides": []
+  },
+  {
+    "run_id": "PL-1104",
+    "pipeline": "payments-api-release",
+    "repository": "bank/payments-api",
+    "commit_sha": "e014fbad20a892100be69ca52d20d46af4a242be",
+    "triggered_by": "svc-cicd",
+    "trigger": "merge to main",
+    "started_at": "2026-08-05T13:32:31Z",
+    "finished_at": "2026-08-05T14:22:31Z",
+    "status": "success",
+    "artifact_version": "4.2.1",
+    "stages": [
+      {
+        "name": "build",
+        "status": "passed"
+      },
+      {
+        "name": "unit_and_integration_tests",
+        "status": "passed"
+      },
+      {
+        "name": "security_scan",
+        "status": "passed"
+      },
+      {
+        "name": "change_ticket_gate",
+        "status": "passed"
+      },
+      {
+        "name": "publish_artifact",
+        "status": "passed"
+      },
+      {
+        "name": "deploy_prod",
+        "status": "passed"
+      }
+    ],
+    "overrides": []
+  },
+  {
+    "run_id": "PL-1105",
+    "pipeline": "payments-api-release",
+    "repository": "bank/payments-api",
+    "commit_sha": "7bcbd5094bac5fbce3a819b0c34053358d0882c0",
+    "triggered_by": "svc-cicd",
+    "trigger": "merge to main",
+    "started_at": "2026-08-15T15:17:09Z",
+    "finished_at": "2026-08-15T16:07:09Z",
+    "status": "success",
+    "artifact_version": "4.3.0",
+    "stages": [
+      {
+        "name": "build",
+        "status": "passed"
+      },
+      {
+        "name": "unit_and_integration_tests",
+        "status": "passed"
+      },
+      {
+        "name": "security_scan",
+        "status": "passed"
+      },
+      {
+        "name": "change_ticket_gate",
+        "status": "passed"
+      },
+      {
+        "name": "publish_artifact",
+        "status": "passed"
+      },
+      {
+        "name": "deploy_prod",
+        "status": "passed"
+      }
+    ],
+    "overrides": []
+  },
+  {
+    "run_id": "PL-1106",
+    "pipeline": "mobile-banking-release",
+    "repository": "bank/mobile-banking",
+    "commit_sha": "cc20b92d59fffbb148c8efde04214974b789298e",
+    "triggered_by": "svc-cicd",
+    "trigger": "merge to main",
+    "started_at": "2026-08-20T10:59:52Z",
+    "finished_at": "2026-08-20T11:49:52Z",
+    "status": "success",
+    "artifact_version": "2.8.1",
+    "stages": [
+      {
+        "name": "build",
+        "status": "passed"
+      },
+      {
+        "name": "unit_and_integration_tests",
+        "status": "passed"
+      },
+      {
+        "name": "security_scan",
+        "status": "passed"
+      },
+      {
+        "name": "change_ticket_gate",
+        "status": "skipped"
+      },
+      {
+        "name": "publish_artifact",
+        "status": "passed"
+      },
+      {
+        "name": "deploy_prod",
+        "status": "passed"
+      }
+    ],
+    "overrides": []
+  },
+  {
+    "run_id": "PL-1107",
+    "pipeline": "core-ledger-release",
+    "repository": "bank/core-ledger",
+    "commit_sha": "72c5e81fca6b1c76c76382d50743d17b176b03dd",
+    "triggered_by": "svc-cicd",
+    "trigger": "merge to main",
+    "started_at": "2026-08-27T13:43:18Z",
+    "finished_at": "2026-08-27T14:33:18Z",
+    "status": "success",
+    "artifact_version": "7.1.0",
+    "stages": [
+      {
+        "name": "build",
+        "status": "passed"
+      },
+      {
+        "name": "unit_and_integration_tests",
+        "status": "passed"
+      },
+      {
+        "name": "security_scan",
+        "status": "failed"
+      },
+      {
+        "name": "change_ticket_gate",
+        "status": "passed"
+      },
+      {
+        "name": "publish_artifact",
+        "status": "passed"
+      },
+      {
+        "name": "deploy_prod",
+        "status": "passed"
+      }
+    ],
+    "overrides": [
+      {
+        "gate": "security_scan",
+        "by": "erin.walsh",
+        "at": "2026-08-27T14:04:18Z",
+        "reason": "false positive, will fix in next sprint"
+      }
+    ]
+  },
+  {
+    "run_id": "PL-1108",
+    "pipeline": "payments-api-release",
+    "repository": "bank/payments-api",
+    "commit_sha": "e9f194562870b80ca0e5c9ac53f9f8de3e897cd7",
+    "triggered_by": "svc-cicd",
+    "trigger": "merge to main",
+    "started_at": "2026-09-03T21:22:02Z",
+    "finished_at": "2026-09-03T22:12:02Z",
+    "status": "success",
+    "artifact_version": "4.3.1",
+    "stages": [
+      {
+        "name": "build",
+        "status": "passed"
+      },
+      {
+        "name": "unit_and_integration_tests",
+        "status": "passed"
+      },
+      {
+        "name": "security_scan",
+        "status": "passed"
+      },
+      {
+        "name": "change_ticket_gate",
+        "status": "passed"
+      },
+      {
+        "name": "publish_artifact",
+        "status": "passed"
+      },
+      {
+        "name": "deploy_prod",
+        "status": "passed"
+      }
+    ],
+    "overrides": []
+  },
+  {
+    "run_id": "PL-1109",
+    "pipeline": "mobile-banking-release",
+    "repository": "bank/mobile-banking",
+    "commit_sha": "8bfe3a94fae977598a0ff1feb8e1d161a4ea88ca",
+    "triggered_by": "svc-cicd",
+    "trigger": "merge to main",
+    "started_at": "2026-09-10T14:15:26Z",
+    "finished_at": "2026-09-10T15:05:26Z",
+    "status": "success",
+    "artifact_version": "2.9.0",
+    "stages": [
+      {
+        "name": "build",
+        "status": "passed"
+      },
+      {
+        "name": "unit_and_integration_tests",
+        "status": "passed"
+      },
+      {
+        "name": "security_scan",
+        "status": "passed"
+      },
+      {
+        "name": "change_ticket_gate",
+        "status": "passed"
+      },
+      {
+        "name": "publish_artifact",
+        "status": "passed"
+      },
+      {
+        "name": "deploy_prod",
+        "status": "passed"
+      }
+    ],
+    "overrides": []
+  },
+  {
+    "run_id": "PL-1110",
+    "pipeline": "core-ledger-release",
+    "repository": "bank/core-ledger",
+    "commit_sha": "06afdf3d6fdd4d094b5ecb2ea94142dd29e8714d",
+    "triggered_by": "svc-cicd",
+    "trigger": "merge to main",
+    "started_at": "2026-09-17T13:07:40Z",
+    "finished_at": "2026-09-17T13:57:40Z",
+    "status": "success",
+    "artifact_version": "7.2.0",
+    "stages": [
+      {
+        "name": "build",
+        "status": "passed"
+      },
+      {
+        "name": "unit_and_integration_tests",
+        "status": "passed"
+      },
+      {
+        "name": "security_scan",
+        "status": "passed"
+      },
+      {
+        "name": "change_ticket_gate",
+        "status": "passed"
+      },
+      {
+        "name": "publish_artifact",
+        "status": "passed"
+      },
+      {
+        "name": "deploy_prod",
+        "status": "passed"
+      }
+    ],
+    "overrides": []
+  },
+  {
+    "run_id": "PL-1111",
+    "pipeline": "payments-api-release",
+    "repository": "bank/payments-api",
+    "commit_sha": "f006767bb808e8ffbef2d5329e7612e86794c6d7",
+    "triggered_by": "svc-cicd",
+    "trigger": "merge to main",
+    "started_at": "2026-09-24T13:56:13Z",
+    "finished_at": "2026-09-24T14:46:13Z",
+    "status": "success",
+    "artifact_version": "4.4.0",
+    "stages": [
+      {
+        "name": "build",
+        "status": "passed"
+      },
+      {
+        "name": "unit_and_integration_tests",
+        "status": "passed"
+      },
+      {
+        "name": "security_scan",
+        "status": "passed"
+      },
+      {
+        "name": "change_ticket_gate",
+        "status": "passed"
+      },
+      {
+        "name": "publish_artifact",
+        "status": "passed"
+      },
+      {
+        "name": "deploy_prod",
+        "status": "passed"
+      }
+    ],
+    "overrides": []
+  },
+  {
+    "run_id": "PL-1199",
+    "pipeline": "payments-api-release",
+    "repository": "bank/payments-api",
+    "commit_sha": "2ca48b18fa259b5cb25766413eb5ec1683e8b9ff",
+    "triggered_by": "svc-cicd",
+    "trigger": "merge to main",
+    "started_at": "2026-09-29T10:00:00Z",
+    "finished_at": "2026-09-29T10:31:00Z",
+    "status": "failed",
+    "artifact_version": "4.4.1-rc1",
+    "stages": [
+      {
+        "name": "build",
+        "status": "passed"
+      },
+      {
+        "name": "unit_and_integration_tests",
+        "status": "failed"
+      }
+    ],
+    "overrides": []
+  }
+]

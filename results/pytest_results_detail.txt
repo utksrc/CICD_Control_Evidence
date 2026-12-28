@@ -1,0 +1,44 @@
+tests/test_app.py::test_login_and_ask PASSED
+tests/test_app.py::test_release_manager_dashboard_scope PASSED
+tests/test_checks.py::test_controls[deploy:payments-api@4.2.0-fails0] PASSED
+tests/test_checks.py::test_controls[deploy:core-ledger@7.0.0-fails1] PASSED
+tests/test_checks.py::test_controls[deploy:mobile-banking@2.8.0-fails2] PASSED
+tests/test_checks.py::test_controls[deploy:payments-api@4.2.1-fails3] PASSED
+tests/test_checks.py::test_controls[deploy:payments-api@4.3.0-fails4] PASSED
+tests/test_checks.py::test_controls[deploy:mobile-banking@2.8.1-fails5] PASSED
+tests/test_checks.py::test_controls[deploy:core-ledger@7.1.0-fails6] PASSED
+tests/test_checks.py::test_controls[deploy:core-ledger@7.1.1-fails7] PASSED
+tests/test_checks.py::test_controls[deploy:payments-api@4.3.1-fails8] PASSED
+tests/test_checks.py::test_controls[deploy:mobile-banking@2.9.0-fails9] PASSED
+tests/test_checks.py::test_controls[deploy:core-ledger@7.2.0-fails10] PASSED
+tests/test_checks.py::test_controls[deploy:payments-api@4.4.0-fails11] PASSED
+tests/test_checks.py::test_emergency_within_72h_passes PASSED
+tests/test_checks.py::test_artifact_digest_mismatch_fails PASSED
+tests/test_ingest.py::test_every_source_loaded PASSED
+tests/test_ingest.py::test_secrets_masked_everywhere PASSED
+tests/test_ingest.py::test_mask_text_patterns PASSED
+tests/test_ingest.py::test_links_follow_commit_run_ticket PASSED
+tests/test_ingest.py::test_manual_hotfix_has_no_pipeline_link PASSED
+tests/test_ingest.py::test_faiss_index_matches_chunks PASSED
+tests/test_retrieval.py::test_entitlement_filter_hides_other_apps PASSED
+tests/test_retrieval.py::test_auditor_sees_unassigned_infra_logs_others_do_not PASSED
+tests/test_retrieval.py::test_exact_ticket_id_ranks_first PASSED
+tests/test_retrieval.py::test_free_text_finds_the_right_log_line PASSED
+tests/test_retrieval.py::test_unrelated_question_returns_nothing PASSED
+tests/test_sample_questions.py::test_sample_question[Show the evidence chain for payments-api release 4] PASSED
+tests/test_sample_questions.py::test_sample_question[Which production deployments in Q3 2026 failed a c0] PASSED
+tests/test_sample_questions.py::test_sample_question[Were any failed security scans overridden?] PASSED
+tests/test_sample_questions.py::test_sample_question[Is the deployment population complete? List any de] PASSED
+tests/test_sample_questions.py::test_sample_question[Which emergency changes were approved late?] PASSED
+tests/test_sample_questions.py::test_sample_question[Who approved change CHG0010110?] PASSED
+tests/test_sample_questions.py::test_sample_question[What branch protection settings applied to payment] PASSED
+tests/test_sample_questions.py::test_sample_question[evidence for release 4.2 of the payments app] PASSED
+tests/test_sample_questions.py::test_sample_question[What happened with the overnight batch failure inc] PASSED
+tests/test_sample_questions.py::test_sample_question[Did payments-api 4.2.1 leak any passwords?] PASSED
+tests/test_sample_questions.py::test_sample_question[Show evidence for payments-api release 9.9.9] PASSED
+tests/test_sample_questions.py::test_sample_question[Which production deployments in Q3 2026 failed a c1] PASSED
+tests/test_sample_questions.py::test_sample_question[Show the evidence chain for core-ledger release 7.] PASSED
+tests/test_sample_questions.py::test_sample_question[Is the deployment population complete?] PASSED
+tests/test_sample_questions.py::test_login PASSED
+tests/test_sample_questions.py::test_llm_output_with_unknown_citation_is_rejected PASSED
+tests/test_sample_questions.py::test_audit_log_written PASSED
